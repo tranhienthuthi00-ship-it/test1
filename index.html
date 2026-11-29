@@ -9984,6 +9984,18 @@ function renderClozePrepareCard() {
 function renderClozeQuestion() {
   const card = studySession.currentCard;
   const words = card.en.match(/\S+\s*/g) || [];
+  let hintHtml = '';
+
+if (card.note) {
+  hintHtml = `
+    <button type="button" id="btnShowNote" style="margin-top:12px; background:var(--pink-bg); border:1px solid var(--border); color:var(--text-muted); font-size:12px; font-weight:600; padding:6px 14px; border-radius:999px; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.2s; font-family:inherit;">
+      <svg class="hand-icon" style="width:14px; height:14px; stroke:var(--pink-primary);"><use href="#icon-bulb"/></svg> Xem gợi ý
+    </button>
+    <div id="hintNoteContainer" style="display:none; margin-top:10px; background:var(--pink-bg); padding:12px; border-radius:10px; border:1px solid var(--border); font-size:13.5px; color:var(--text); line-height:1.5; text-align:left; width:100%; animation: fadeIn 0.2s ease;">
+      <b style="color:var(--pink-primary);">Ghi chú:</b> ${esc(card.note)}
+    </div>
+  `;
+}
   const selected = [...studySession.clozeWords].sort((a, b) => a - b);
 
   const slotsHtml = words.map((word, index) => {
@@ -10011,14 +10023,14 @@ function renderClozeQuestion() {
 
   $('stSessionContent').innerHTML = `
     <div class="study-card">
-      <div class="study-card-label">ĐỀ BÀI</div>
+      <div class="study-card-label">HÃY DỊCH CÂU SAU SANG TIẾNG ANH</div>
 
-      <div style="font-size:18px;line-height:1.8;margin:15px 0 25px;">
-        ${esc(card.vi)}
-      </div>
-
-      <div class="study-card-label">CÂU TRẢ LỜI</div>
-
+      <div class="study-card-question" style="font-weight:700; color:var(--pink-dark);">
+  ${esc(card.vi)}
+</div>
+      <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%;">
+  ${hintHtml}
+</div>
 <div id="clozeLiveDisplay" style="
   position:relative;
   min-height:72px;
@@ -10074,6 +10086,18 @@ function renderClozeQuestion() {
   `;
 
   $('btnCheckCloze').addEventListener('click', checkClozeAnswer);
+  const btnShowNote = $('btnShowNote');
+
+if (btnShowNote) {
+  btnShowNote.addEventListener('click', () => {
+    const noteContainer = $('hintNoteContainer');
+    const isHidden = noteContainer.style.display === 'none';
+
+    noteContainer.style.display = isHidden ? 'block' : 'none';
+
+    btnShowNote.textContent = isHidden ? '💡 Ẩn gợi ý' : '💡 Xem gợi ý';
+  });
+}
   const answerInput = $('clozeSentenceInput');
 const slots = [...document.querySelectorAll('.cloze-live-slot')];
 const caret = $('clozeCustomCaret');
