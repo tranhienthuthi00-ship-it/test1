@@ -3307,25 +3307,6 @@
   <label>Đáp án tiếng Anh *</label>
   <textarea id="fcEnInput" placeholder="VD: I went to Hanoi last year" style="min-height: 70px;"></textarea>
 </div>
-
-<div class="field">
-  <label>Từ muốn đục lỗ (tuỳ chọn)</label>
-  <div id="fcClozeWordArea" style="
-    padding:12px;
-    border:1px solid var(--border);
-    border-radius:10px;
-    min-height:45px;
-    line-height:2.2;
-  ">
-    <span style="font-size:12px;color:var(--text-muted);">
-      Nhập câu tiếng Anh để chọn từ muốn ẩn.
-    </span>
-  </div>
-  <small style="color:var(--text-muted);">
-    Chạm vào từ để chọn hoặc bỏ chọn.
-  </small>
-</div>
-
     <div class="field">
       <label>Ghi chú (tuỳ chọn)</label>
       <input type="text" id="fcNoteInput" placeholder="VD: Thì quá khứ đơn">
@@ -10656,57 +10637,6 @@ window.openFcModal = function(id) {
 };
 let fcClozeSelection = [];
 
-function renderFcClozeWords() {
-  const text = $('fcEnInput').value;
-  const area = $('fcClozeWordArea');
-
-  if (!text.trim()) {
-    area.innerHTML = 'Nhập câu tiếng Anh để chọn từ muốn ẩn.';
-    return;
-  }
-
-  const words = text.match(/\S+/g) || [];
-
-  area.innerHTML = words.map((word, index) => {
-    const selected = fcClozeSelection.includes(index);
-
-    return `
-      <button type="button"
-        data-index="${index}"
-        style="
-          border:1px solid var(--pink-primary);
-          background:${selected ? 'var(--pink-primary)' : 'var(--pink-bg)'};
-          color:${selected ? 'white' : 'var(--text)'};
-          border-radius:6px;
-          padding:4px 6px;
-          margin:2px;
-          font:inherit;
-          cursor:pointer;
-        ">
-        ${esc(word)}
-      </button>
-    `;
-  }).join(' ');
-
-  area.querySelectorAll('button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const index = Number(btn.dataset.index);
-
-      if (fcClozeSelection.includes(index)) {
-        fcClozeSelection = fcClozeSelection.filter(i => i !== index);
-      } else {
-        fcClozeSelection.push(index);
-      }
-
-      renderFcClozeWords();
-    });
-  });
-}
-
-$('fcEnInput').addEventListener('input', () => {
-  fcClozeSelection = [];
-  renderFcClozeWords();
-});
 $('closeFcModal').addEventListener('click', () => {
   $('fcModalOverlay').classList.remove('show');
   editFcId = null;
