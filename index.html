@@ -9981,55 +9981,115 @@ function renderClozePrepareCard() {
     renderClozeQuestion();
   });
 }
+
+
 function renderClozeQuestion() {
   const card = studySession.currentCard;
-  const words = card.en.match(/\S+\s*/g) || [];
-  const selected = [...studySession.clozeWords].sort((a, b) => a - b);
+  const words = card.en.match(/\S+/g) || [];
 
-  const questionHtml = words.map((word, index) => {
-    const space = word.match(/\s*$/)?.[0] || '';
+  studySession.clozeWords = words.map((_, index) => index);
 
-    if (selected.includes(index)) {
-      return `
-        <input
-          type="text"
-          class="cloze-blank-input"
-          data-index="${index}"
-          autocomplete="off"
-          style="
-            display:inline-block;
-            width:85px;
-            max-width:25vw;
-            border:none;
-            border-bottom:2px solid var(--pink-primary);
-            background:var(--pink-bg);
-            border-radius:6px 6px 0 0;
-            text-align:center;
-            font:inherit;
-            color:var(--text);
-            padding:5px 2px;
-            outline:none;
-          "
-        />${space}
-      `;
-    }
+  // Tạo các vị trí trống theo độ dài từ
+  const slotsHtml = words.map((word, index) => {
+    const punctuation = word.match(/[.,!?;:]+$/)?.[0] || '';
+    const baseWord = word.slice(0, word.length - punctuation.length);
+    const width = Math.max(2, baseWord.length) * 0.65;
 
-    return esc(word) ;
-  }).join('');
+    return `
+      <span
+        class="cloze-live-slot"
+        data-index="${index}"
+        style="
+          display:inline-block;
+          min-width:${width}em;
+          border-bottom:2px solid var(--pink-primary);
+          text-align:center;
+          margin:0 2px 8px;
+          padding:4px 0;
+          white-space:nowrap;
+          vertical-align:bottom;
+        "
+      ></span>${esc(punctuation)}
+    `;
+  }).join(' ');
 
   $('stSessionContent').innerHTML = `
     <div class="study-card">
-      <div class="study-card-label">ĐỀ BÀI</div>
+      <div class="study-card-label">DỊCH CÂU SANG TIẾNG ANH</div>
 
-      <div style="font-size:18px;line-height:1.8;margin:15px 0 25px;">
+      <div style="
+        font-size:20px;
+        line-height:1.8;
+        text-align:center;
+        margin:25px 0 30px;
+      ">
         ${esc(card.vi)}
       </div>
 
-      <div class="study-card-label">ĐIỀN TỪ CÒN THIẾU</div>
+      <div class="study-card-label">CÂU TRẢ LỜI</div>
 
-      <div style="font-size:18px;line-height:2.5;text-align:center;padding:16px 4px;">
-        ${questionHtml}
-      </div>
+      
+<div
+  id="clozeLiveDisplay"
+  style="
+    position:relative;
+    min-height:72px;
+    font-size:18px;
+    line-height:2;
+    text-align:center;
+    padding:16px 4px;
+    overflow-wrap:anywhere;
+  "
+>
+  ${slotsHtml}
+
+<span
+  id="clozeCustomCaret"
+  style="
+    position:absolute;
+    display:none;
+    width:2px;
+    height:24px;
+    background:var(--pink-primary);
+    border-radius:2px;
+    pointer-events:none;
+    z-index:3;
+  "
+></span>
+
+<textarea
+    id="clozeSentenceInput"
+    aria-label="Nhập câu trả lời"
+    autocomplete="off"
+    autocapitalize="off"
+    spellcheck="false"
+    style="
+      
+position:absolute;
+inset:0;
+width:100%;
+height:100%;
+min-height:100%;
+box-sizing:border-box;
+opacity:1;
+color:transparent;
+-webkit-text-fill-color:transparent;
+caret-color:transparent;
+background:transparent;
+border:0;
+outline:none;
+resize:none;
+font-family:inherit;
+font-size:18px;
+line-height:2;
+text-align:center;
+padding:16px 4px;
+z-index:2;
+pointer-events:none;
+    "
+  ></textarea>
+</div>
+
 
       <button class="study-main-btn" id="btnCheckCloze" style="margin-top:16px;">
         Kiểm tra
@@ -10037,48 +10097,172 @@ function renderClozeQuestion() {
     </div>
   `;
 
-  $('btnCheckCloze').addEventListener('click', checkClozeAnswer);
+  const answerInput = $('clozeSentenceInput');
+  const slots = [
+    ...document.querySelectorAll('.cloze-live-slot')
+  ];
+  
+const caret = $('clozeCustomCaret');
+const liveDisplay = $('clozeLiveDisplay');
 
-const blankInputs = [...document.querySelectorAll('.cloze-blank-input')];
+function updateClozeCaret() {
+  const cursor = answerInput.selectionStart;
+  const matches = [...answerInput.value.matchAll(/\S+/g)];
 
-blankInputs.forEach((input, index) => {
-  input.addEventListener('keydown', (e) => {
-    if (e.key === ' ') {
-      e.preventDefault();
+  let targetIndex = -1;
+  let charOffset = 0;
 
-      const nextInput = blankInputs[index + 1];
+  // Xác định từ và vị trí ký tự đang chỉnh sửa
+  for (let i = 0; i < matches.length; i++) {
+    const word = matches[i];
+    const start = word.index;
+    const end = start + word[0].length;
 
-      if (nextInput) {
-        nextInput.focus();
-      }
+    if (cursor >= start && cursor <= end) {
+      targetIndex = i;
+      charOffset = cursor - start;
+      break;
     }
+
+    if (cursor < start) {
+      targetIndex = i;
+      charOffset = 0;
+      break;
+    }
+  }
+
+  if (targetIndex === -1 && matches.length) {
+    targetIndex = matches.length - 1;
+    charOffset = matches[targetIndex][0].length;
+  }
+
+  const slot = slots[targetIndex];
+
+  if (!slot) {
+    caret.style.display = 'none';
+    return;
+  }
+
+  const textNode = slot.firstChild;
+
+  if (!textNode) {
+    caret.style.display = 'none';
+    return;
+  }
+
+  const range = document.createRange();
+
+  range.setStart(
+    textNode,
+    Math.min(charOffset, textNode.length)
+  );
+
+  range.collapse(true);
+
+  const rect = range.getBoundingClientRect();
+  const displayRect = liveDisplay.getBoundingClientRect();
+
+  caret.style.left = `${rect.left - displayRect.left}px`;
+  caret.style.top = `${rect.top - displayRect.top}px`;
+  caret.style.height = `${rect.height}px`;
+  caret.style.display = 'block';
+}
+
+  
+slots.forEach((slot) => {
+  slot.style.cursor = 'text';
+
+  slot.addEventListener('click', (e) => {
+    const index = Number(slot.dataset.index);
+    const matches = [...answerInput.value.matchAll(/\S+/g)];
+
+    let position = answerInput.value.length;
+
+    if (matches[index]) {
+      const word = matches[index];
+      const rect = slot.getBoundingClientRect();
+
+      const ratio = Math.max(
+        0,
+        Math.min(1, (e.clientX - rect.left) / rect.width)
+      );
+
+      position = word.index + Math.round(ratio * word[0].length);
+
+    } else if (index > 0 && matches[index - 1]) {
+      const previous = matches[index - 1];
+      position = previous.index + previous[0].length + 1;
+    }
+
+    answerInput.focus();
+answerInput.setSelectionRange(position, position);
+
+requestAnimationFrame(() => {
+  updateClozeCaret();
+});
   });
 });
 
-if (blankInputs.length) blankInputs[0].focus();
+
+  // Cập nhật từng từ ngay khi nhập hoặc nhận diện giọng nói
+  
+answerInput.addEventListener('input', () => {
+  const typedWords = answerInput.value.trim().split(/\s+/);
+
+  slots.forEach((slot, index) => {
+    const word = typedWords[index] || '';
+
+    // Giữ vị trí để có thể đặt con trỏ cả khi ô trống
+    slot.textContent = word || '\u200B';
+  });
+
+  updateClozeCaret();
+});
+
+// Cập nhật con trỏ khi di chuyển vị trí nhập
+answerInput.addEventListener('keyup', updateClozeCaret);
+answerInput.addEventListener('click', updateClozeCaret);
+answerInput.addEventListener('select', updateClozeCaret);
+answerInput.addEventListener('focus', updateClozeCaret);
+
+
+  // Enter để kiểm tra câu
+  answerInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      checkClozeAnswer();
+    }
+  });
+
+  $('btnCheckCloze').addEventListener('click', checkClozeAnswer);
+
+  answerInput.focus();
 }
 
 function checkClozeAnswer() {
   const card = studySession.currentCard;
   const selected = [...studySession.clozeWords].sort((a, b) => a - b);
 
-  const inputs = [...document.querySelectorAll('.cloze-blank-input')];
+  const answerInput = document.querySelector('#clozeSentenceInput');
+
+  if (!answerInput) return;
 
   const normalize = word => word.trim()
     .replace(/[‘’`´]/g, "'")
     .replace(/^[.,!?;:]+|[.,!?;:]+$/g, '')
     .toLowerCase();
 
-  const actual = inputs.map(input => normalize(input.value));
+  const actual = answerInput.value.trim().split(/\s+/)
+    .filter(Boolean)
+    .map(normalize);
 
-  if (actual.some(word => !word)) {
-    toast('Hãy điền đầy đủ các ô!');
-    inputs.find(input => !input.value.trim())?.focus();
+  if (!answerInput.value.trim()) {
+    toast('Hãy nhập câu trả lời!');
+    answerInput.focus();
     return;
   }
 
   const words = card.en.match(/\S+/g) || [];
-
   const expected = selected.map(index => normalize(words[index]));
 
   const isCorrect =
@@ -10088,76 +10272,75 @@ function checkClozeAnswer() {
   studySession.answered = true;
   studySession.lastAccuracy = isCorrect ? 100 : 0;
 
-  // Tạo câu hoàn chỉnh và gạch chân từ cần điền
-const answerHtml = words.map((word, index) => {
-  const cleanWord = word.trim();
-  const space = '\u00A0';
+  const answerHtml = words.map((word, index) => {
+    const cleanWord = word.trim();
+    const space = '\u00A0';
 
-  if (selected.includes(index)) {
-    return `<span style="display:inline-block;white-space:nowrap;color:#16A36A;font-weight:700;border-bottom:2px solid #16A36A;padding-bottom:2px;">${esc(cleanWord)}</span>${space}`;
-  }
+    if (selected.includes(index)) {
+      return `<span style="display:inline-block;white-space:nowrap;color:#16A36A;font-weight:700;border-bottom:2px solid #16A36A;padding-bottom:2px;">${esc(cleanWord)}</span>${space}`;
+    }
 
-  return `<span style="display:inline-block;white-space:nowrap;">${esc(cleanWord)}</span>${space}`;
-}).join('');
+    return `<span style="display:inline-block;white-space:nowrap;">${esc(cleanWord)}</span>${space}`;
+  }).join('');
 
   $('stSessionContent').innerHTML = `
-  <div class="study-card">
-    <div style="text-align:center;font-size:32px;">
-      ${isCorrect ? '🎯' : '💪'}
-    </div>
+    <div class="study-card">
+      <div style="text-align:center;font-size:32px;">
+        ${isCorrect ? '🎯' : '💪'}
+      </div>
 
-    <div style="text-align:center;font-weight:700;margin:10px 0;">
-      ${isCorrect ? 'Chính xác!' : 'Chưa chính xác'}
-    </div>
+      <div style="text-align:center;font-weight:700;margin:10px 0;">
+        ${isCorrect ? 'Chính xác!' : 'Chưa chính xác'}
+      </div>
 
-    <div class="study-answer-block">
-      <div class="study-answer-block-label">Bạn đã nhập</div>
-      <div class="study-answer-block-text" style="color:${isCorrect ? '#16A36A' : '#DC4545'};">
-        ${esc(actual.join(' '))}
+      <div class="study-answer-block">
+        <div class="study-answer-block-label">Bạn đã nhập</div>
+        <div class="study-answer-block-text" style="color:${isCorrect ? '#16A36A' : '#DC4545'};">
+          ${esc(actual.join(' '))}
+        </div>
+      </div>
+
+      <div class="study-answer-block" style="margin-top:10px;">
+        <div class="study-answer-block-label">Câu đáp án đúng</div>
+        <div class="study-answer-block-text" style="color:#222;line-height:2;overflow-wrap:normal;word-break:normal;white-space:normal;">
+          ${answerHtml}
+        </div>
+      </div>
+
+      ${card.note ? `
+        <div style="font-size:13px;color:var(--text);background:var(--pink-bg);padding:12px;border-radius:10px;margin-top:10px;line-height:1.8;">
+          <b>🪄 Giải thích:</b>
+          <div style="white-space:pre-line;margin-top:4px;">${esc(card.note)}</div>
+        </div>
+      ` : ''}
+
+      <div class="study-rating-row" style="margin-top:18px;">
+        <button class="study-rating-btn again" onclick="rateCard('again', 'cloze')">
+          <span class="rating-emoji">🔁</span>
+          <span class="rating-label">Again</span>
+          <span style="font-size:10px;opacity:0.7;">1 phút</span>
+        </button>
+
+        <button class="study-rating-btn hard" onclick="rateCard('hard', 'cloze')">
+          <span class="rating-emoji">😓</span>
+          <span class="rating-label">Hard</span>
+        </button>
+
+        <button class="study-rating-btn good" onclick="rateCard('good', 'cloze')">
+          <span class="rating-emoji">😊</span>
+          <span class="rating-label">Good</span>
+        </button>
+
+        <button class="study-rating-btn easy" onclick="rateCard('easy', 'cloze')">
+          <span class="rating-emoji">⭐</span>
+          <span class="rating-label">Easy</span>
+          <span style="font-size:10px;opacity:0.7;">4 ngày</span>
+        </button>
       </div>
     </div>
+  `;
 
-    <div class="study-answer-block" style="margin-top:10px;">
-      <div class="study-answer-block-label">Câu đáp án đúng</div>
-      <div class="study-answer-block-text" style="   color:#222;   line-height:2;   overflow-wrap:normal;   word-break:normal;   white-space:normal; ">
-        ${answerHtml}
-      </div>
-    </div>
-
-    ${card.note ? `
-      <div style="font-size:13px;color:var(--text);background:var(--pink-bg);padding:12px;border-radius:10px;margin-top:10px;line-height:1.8;">
-        <b>🪄 Giải thích:</b>
-        <div style="white-space:pre-line;margin-top:4px;">${esc(card.note)}</div>
-      </div>
-    ` : ''}
-
-    <div class="study-rating-row" style="margin-top:18px;">
-  <button class="study-rating-btn again" onclick="rateCard('again', 'cloze')">
-    <span class="rating-emoji">🔁</span>
-    <span class="rating-label">Again</span>
-    <span style="font-size:10px;opacity:0.7;">1 phút</span>
-  </button>
-
-  <button class="study-rating-btn hard" onclick="rateCard('hard', 'cloze')">
-    <span class="rating-emoji">😓</span>
-    <span class="rating-label">Hard</span>
-  </button>
-
-  <button class="study-rating-btn good" onclick="rateCard('good', 'cloze')">
-    <span class="rating-emoji">😊</span>
-    <span class="rating-label">Good</span>
-  </button>
-
-  <button class="study-rating-btn easy" onclick="rateCard('easy', 'cloze')">
-    <span class="rating-emoji">⭐</span>
-    <span class="rating-label">Easy</span>
-    <span style="font-size:10px;opacity:0.7;">4 ngày</span>
-  </button>
-</div>
-  </div>
-`;
-
-    setTimeout(() => {
+  setTimeout(() => {
     speakEnglish(card.en);
   }, 300);
 }
