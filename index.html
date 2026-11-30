@@ -3412,14 +3412,17 @@
     <h2>Bộ lọc địa điểm <button id="closeFilterBtn"><svg class="hand-icon"><use href="#icon-x"/></svg></button></h2>
 
     <div class="field">
-      <label>Loại địa điểm</label>
-      <div class="chip-group" id="filterTypeGroup">
-        <div class="chip" data-type="all">Tất cả</div>
-        <div class="chip" data-type="cafe">Cà phê</div>
-        <div class="chip" data-type="food">Ăn uống</div>
-        <div class="chip" data-type="travel">Du lịch</div>
-      </div>
-    </div>
+  <label>Loại địa điểm</label>
+  <div class="chip-group" id="filterTypeGroup">
+    <div class="chip" data-type="all">Tất cả</div>
+    <div class="chip" data-type="cafe">Cà phê</div>
+    <div class="chip" data-type="food">Ăn uống</div>
+    <div class="chip" data-type="travel">Du lịch</div>
+    <div class="chip" data-type="pub">Quán nhậu</div>
+    <div class="chip" data-type="spa">Spa</div>
+    <div class="chip" data-type="beauty">Gội đầu / Nail</div>
+  </div>
+</div>
 
     <div class="field">
       <label>Trạng thái</label>
@@ -3597,13 +3600,16 @@
     </div>
 
     <div class="field">
-      <label>Loại địa điểm</label>
-      <div class="picker" id="typePicker">
-        <div class="opt active" data-type="cafe">Cà phê</div>
-        <div class="opt" data-type="food">Ăn uống</div>
-        <div class="opt" data-type="travel">Du lịch</div>
-      </div>
-    </div>
+  <label>Loại địa điểm</label>
+  <div class="picker" id="typePicker">
+    <div class="opt active" data-type="cafe">Cà phê</div>
+    <div class="opt" data-type="food">Ăn uống</div>
+    <div class="opt" data-type="travel">Du lịch</div>
+    <div class="opt" data-type="pub">Quán nhậu</div>
+    <div class="opt" data-type="spa">Spa</div>
+    <div class="opt" data-type="beauty">Gội đầu / Nail</div>
+  </div>
+</div>
 
     <div class="field">
       <label>Tên địa điểm *</label>
@@ -4662,6 +4668,9 @@ function hasPartOfSpeech(tags, type) {
     cafe:   { label:'Cà phê',  icon:'#icon-coffee', cls:'cafe' },
     food:   { label:'Ăn uống', icon:'#icon-food', cls:'food' },
     travel: { label:'Du lịch', icon:'#icon-travel', cls:'travel' },
+    pub:     { label:'Quán nhậu', icon:'#icon-food', cls:'pub' },
+    spa:     { label:'Spa', icon:'#icon-heart', cls:'spa' },
+    beauty:  { label:'Gội đầu / Nail', icon:'#icon-sparkles', cls:'beauty' },
     note:   { label:'Ghi chú', icon:'#icon-notebook', cls:'note' },
     task:   { label:'List', icon:'#icon-list', cls:'task' },
     tip:    { label:'Tips', icon:'#icon-bulb', cls:'tip' },
@@ -9436,11 +9445,11 @@ window.startTranslationMode = function() {
   renderStudyCard();
 };
 window.startClozeMode = function() {
-  const allCards = getDueCards().filter(card =>
-  card.en &&
-  card.en.trim() !== '' &&
-  card.tag !== 'Đoạn văn'
-);
+  const allCards = flashcards.filter(card =>
+    card.en &&
+    card.en.trim() !== '' &&
+    card.tag !== 'Đoạn văn'
+  );
 
   if (allCards.length === 0) {
     toast('Chưa có câu tiếng Anh nào!');
@@ -9462,11 +9471,11 @@ window.startClozeMode = function() {
 
 // BẮT ĐẦU SENTENCE DETECTIVE
 window.startDetectiveLevel = function() {
-  const allCards = getDueCards().filter(card =>
-  card.en &&
-  card.en.trim() !== '' &&
-  card.tag !== 'Đoạn văn'
-);
+  const allCards = flashcards.filter(card =>
+    card.en &&
+    card.en.trim() !== '' &&
+    card.tag !== 'Đoạn văn'
+  );
 
   studySession.mode = 'detective';
   studySession.detectiveLevel = 'easy';
@@ -9851,13 +9860,11 @@ const comparedAnswer = Array.from(
   <button class="study-rating-btn hard" onclick="rateCard('hard', 'detective')">
     <span class="rating-emoji">😓</span>
     <span class="rating-label">Hard</span>
-    <span style="font-size:10px;opacity:0.7;">1 ngày</span>
   </button>
 
   <button class="study-rating-btn good" onclick="rateCard('good', 'detective')">
     <span class="rating-emoji">😊</span>
     <span class="rating-label">Good</span>
-    <span style="font-size:10px;opacity:0.7;">3 ngày</span>
   </button>
 
   <button class="study-rating-btn easy" onclick="rateCard('easy', 'detective')">
@@ -10307,16 +10314,14 @@ function showClozeAnswer(skipped = true) {
         </button>
 
         <button class="study-rating-btn hard" onclick="rateCard('hard', 'cloze')">
-  <span class="rating-emoji">😓</span>
-  <span class="rating-label">Hard</span>
-  <span style="font-size:10px;opacity:0.7;">1 ngày</span>
-</button>
+          <span class="rating-emoji">😓</span>
+          <span class="rating-label">Hard</span>
+        </button>
 
         <button class="study-rating-btn good" onclick="rateCard('good', 'cloze')">
-  <span class="rating-emoji">😊</span>
-  <span class="rating-label">Good</span>
-  <span style="font-size:10px;opacity:0.7;">3 ngày</span>
-</button>
+          <span class="rating-emoji">😊</span>
+          <span class="rating-label">Good</span>
+        </button>
 
         <button class="study-rating-btn easy" onclick="rateCard('easy', 'cloze')">
           <span class="rating-emoji">⭐</span>
@@ -10574,24 +10579,15 @@ window.rateCard = function(rating, mode = 'translation') {
     sr.due = now + MINUTE;
   } else {
     if (sr.reps === 0) {
-  if (rating === 'hard') {
-    sr.interval = 1;
-  } else if (rating === 'good') {
-    sr.interval = 3;
-  } else {
-    sr.interval = 4;
-  }
-} else {
-  const multiplier =
-    rating === 'hard' ? 1.2 :
-    rating === 'easy' ? 1.3 :
-    sr.ease;
-
-  sr.interval = Math.max(
-    1,
-    Math.round(sr.interval * multiplier)
-  );
-}
+      sr.interval = rating === 'easy' ? 4 : 1;
+    } else if (sr.reps === 1) {
+      sr.interval = rating === 'easy' ? 7 : 6;
+    } else {
+      sr.interval = Math.round(
+        sr.interval * sr.ease *
+        (rating === 'hard' ? 1.2 : rating === 'easy' ? 1.3 : 1)
+      );
+    }
 
     sr.reps++;
     sr.due = now + sr.interval * DAY;
