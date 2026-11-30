@@ -3308,9 +3308,28 @@
   <textarea id="fcEnInput" placeholder="VD: I went to Hanoi last year" style="min-height: 70px;"></textarea>
 </div>
     <div class="field">
-      <label>Ghi chú (tuỳ chọn)</label>
-      <input type="text" id="fcNoteInput" placeholder="VD: Thì quá khứ đơn">
-    </div>
+  <label>Ghi chú (tuỳ chọn)</label>
+
+  <div style="display:flex; gap:6px; background:var(--pink-bg); padding:8px; border-radius:12px 12px 0 0; border:1.5px solid var(--border); border-bottom:none;">
+    <button type="button" onclick="formatDoc('bold', 'fcNoteInput')"
+      style="width:36px;height:32px;font-weight:900;border:none;background:var(--pink-surface);border-radius:6px;color:var(--pink-primary);">B</button>
+
+    <button type="button" onclick="formatDoc('italic', 'fcNoteInput')"
+      style="width:36px;height:32px;font-style:italic;border:none;background:var(--pink-surface);border-radius:6px;color:var(--pink-primary);">I</button>
+
+    <button type="button" onclick="formatDoc('underline', 'fcNoteInput')"
+      style="width:36px;height:32px;text-decoration:underline;border:none;background:var(--pink-surface);border-radius:6px;color:var(--pink-primary);">U</button>
+      
+    <button type="button" onclick="formatDoc('insertUnorderedList', 'fcNoteInput')"
+  style="width:36px;height:32px;border:none;background:var(--pink-surface);border-radius:6px;color:var(--pink-primary);font-size:18px;font-weight:900;">•</button>
+  </div>
+
+  <div id="fcNoteInput"
+    contenteditable="true"
+    data-placeholder="Nhập ghi chú..."
+    style="min-height:80px;padding:12px 14px;border:1.5px solid var(--border);border-radius:0 0 12px 12px;background:var(--pink-surface);color:var(--text);line-height:1.6;outline:none;white-space:pre-wrap;">
+  </div>
+</div>
 
     <div class="field">
       <label>Tag / Chủ đề (tuỳ chọn)</label>
@@ -8550,10 +8569,10 @@ if (isDuplicate) {
     });
   }
 
-  window.formatDoc = function(command) {
-    document.execCommand(command, false, null);
-    $('noteContent').focus();
-  };
+  window.formatDoc = function(command, editorId = 'noteContent') {
+  document.execCommand(command, false, null);
+  $(editorId).focus();
+};
 
   const deleteNoteBtn = $('deleteNoteBtn');
   if (deleteNoteBtn) {
@@ -9973,7 +9992,7 @@ if (card.note) {
       <svg class="hand-icon" style="width:14px; height:14px; stroke:var(--pink-primary);"><use href="#icon-bulb"/></svg> Xem gợi ý
     </button>
     <div id="hintNoteContainer" style="display:none; margin-top:10px; background:var(--pink-bg); padding:12px; border-radius:10px; border:1px solid var(--border); font-size:13.5px; color:var(--text); line-height:1.5; text-align:left; width:100%; animation: fadeIn 0.2s ease;">
-      <b style="color:var(--pink-primary);">Ghi chú:</b> ${esc(card.note)}
+      <b style="color:var(--pink-primary); display:block; margin-bottom:6px;">Ghi chú:</b> <div style="white-space:normal;">${card.note}</div>
     </div>
   `;
 }
@@ -10370,7 +10389,7 @@ function renderStudyCard() {
         <svg class="hand-icon" style="width:14px; height:14px; stroke:var(--pink-primary);"><use href="#icon-bulb"/></svg> Xem gợi ý
       </button>
       <div id="hintNoteContainer" style="display:none; margin-top:10px; background:var(--pink-bg); padding:12px; border-radius:10px; border:1px solid var(--border); font-size:13.5px; color:var(--text); line-height:1.5; text-align:left; width:100%; animation: fadeIn 0.2s ease;">
-        <b style="color:var(--pink-primary);">Ghi chú:</b> ${esc(card.note)}
+        <b style="color:var(--pink-primary); display:block; margin-bottom:6px;">Ghi chú:</b> <div style="white-space:normal;">${card.note}</div>
       </div>
     `;
   }
@@ -10634,7 +10653,7 @@ window.openFcModal = function(id) {
     fcClozeSelection = Array.isArray(c.clozeWordIndexes)
   ? [...c.clozeWordIndexes]
   : [];
-    $('fcNoteInput').value = c.note || '';
+    $('fcNoteInput').innerHTML = c.note || '';
     $('fcTagInput').value = c.tag || '';
     if (deleteBtn) deleteBtn.style.display = 'flex';
   } else {
@@ -10642,7 +10661,7 @@ window.openFcModal = function(id) {
     $('fcViInput').value = '';
     $('fcEnInput').value = '';
     fcClozeSelection = [];
-    $('fcNoteInput').value = '';
+    $('fcNoteInput').innerHTML = '';
     $('fcTagInput').value = '';
     if (deleteBtn) deleteBtn.style.display = 'none';
   }
@@ -10841,7 +10860,7 @@ function renderBulkCardItem(card, index) {
           <div style="font-size:12.5px; color:var(--pink-primary); font-weight:600; font-style:italic; margin-top:3px;">→ ${esc(card.en)}</div>
           ${(card.note || card.tag) ? `
             <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">
-              ${card.note ? `<span style="font-size:11px; background:var(--pink-bg); color:var(--text-muted); padding:2px 8px; border-radius:6px; font-weight:600;">📝 ${esc(card.note)}</span>` : ''}
+              ${card.note ? `<span style="font-size:11px; background:var(--pink-bg); color:var(--text-muted); padding:2px 8px; border-radius:6px; font-weight:600;">📝 ${card.note}</span>` : ''}
               ${card.tag ? `<span style="font-size:11px; background:var(--pink-bg); color:var(--pink-primary); padding:2px 8px; border-radius:6px; font-weight:600;">#${esc(card.tag)}</span>` : ''}
             </div>
           ` : ''}
@@ -10925,7 +10944,7 @@ $('fcSaveBtn').addEventListener('click', () => {
   const data = {
   vi,
   en,
-  note: $('fcNoteInput').value.trim(),
+  note: $('fcNoteInput').innerHTML.trim(),
   tag: $('fcTagInput').value.trim(),
   clozeWordIndexes: [...fcClozeSelection]
 };
