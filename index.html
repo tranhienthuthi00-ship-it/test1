@@ -10060,13 +10060,23 @@ if (card.note) {
   ></textarea>
 </div>
 
-      <button class="study-main-btn" id="btnCheckCloze" style="margin-top:16px;">
-        Kiểm tra
-      </button>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px;">
+  <button class="study-main-btn" id="btnCheckCloze">
+    Kiểm tra
+  </button>
+
+  <button type="button" id="btnSkipCloze"
+    style="background:var(--pink-bg);color:var(--pink-dark);border:1px solid var(--border);border-radius:12px;padding:12px;font-weight:600;font-family:inherit;">
+    Không biết
+  </button>
+</div>
     </div>
   `;
 
   $('btnCheckCloze').addEventListener('click', checkClozeAnswer);
+  $('btnSkipCloze').addEventListener('click', () => {
+  showClozeAnswer(true);
+});
   const btnShowNote = $('btnShowNote');
 
 if (btnShowNote) {
@@ -10234,62 +10244,67 @@ if (!isCorrect) {
   studySession.answered = true;
   studySession.lastAccuracy = isCorrect ? 100 : 0;
 
-  // Tạo câu hoàn chỉnh và gạch chân từ cần điền
-const answerHtml = esc(card.en);
+    showClozeAnswer(false);
+}
+
+function showClozeAnswer(skipped = true) {
+  const card = studySession.currentCard;
+  const answerHtml = esc(card.en);
+
+  studySession.answered = true;
+  studySession.lastAccuracy = skipped ? 0 : 100;
 
   $('stSessionContent').innerHTML = `
-  <div class="study-card">
-    <div style="text-align:center;font-size:32px;">
-      ${isCorrect ? '🎯' : '💪'}
-    </div>
+    <div class="study-card">
+      <div style="text-align:center;font-size:32px;">
+        ${skipped ? '💡' : '🎯'}
+      </div>
 
-    <div style="text-align:center;font-weight:700;margin:10px 0;">
-      ${isCorrect ? 'Chính xác!' : 'Chưa chính xác'}
-    </div>
+      <div style="text-align:center;font-weight:700;margin:10px 0;">
+        ${skipped ? 'Đáp án đúng' : 'Chính xác!'}
+      </div>
 
-    <div class="study-answer-block" style="margin-top:10px;">
-      <div class="study-answer-block-label">Câu đáp án đúng</div>
-      <div class="study-answer-block-text" style="   color:#222;   line-height:2;   overflow-wrap:normal;   word-break:normal;   white-space:normal; ">
-        ${answerHtml}
+      <div class="study-answer-block" style="margin-top:10px;">
+        <div class="study-answer-block-label">Câu đáp án đúng</div>
+        <div class="study-answer-block-text" style="color:#222;line-height:2;">
+          ${answerHtml}
+        </div>
+      </div>
+
+      ${card.note ? `
+        <div style="font-size:13px;color:var(--text);background:var(--pink-bg);padding:12px;border-radius:10px;margin-top:10px;line-height:1.8;">
+          <b>🪄 Giải thích:</b>
+          <div style="white-space:pre-line;margin-top:4px;">${esc(card.note)}</div>
+        </div>
+      ` : ''}
+
+      <div class="study-rating-row" style="margin-top:18px;">
+        <button class="study-rating-btn again" onclick="rateCard('again', 'cloze')">
+          <span class="rating-emoji">🔁</span>
+          <span class="rating-label">Again</span>
+          <span style="font-size:10px;opacity:0.7;">1 phút</span>
+        </button>
+
+        <button class="study-rating-btn hard" onclick="rateCard('hard', 'cloze')">
+          <span class="rating-emoji">😓</span>
+          <span class="rating-label">Hard</span>
+        </button>
+
+        <button class="study-rating-btn good" onclick="rateCard('good', 'cloze')">
+          <span class="rating-emoji">😊</span>
+          <span class="rating-label">Good</span>
+        </button>
+
+        <button class="study-rating-btn easy" onclick="rateCard('easy', 'cloze')">
+          <span class="rating-emoji">⭐</span>
+          <span class="rating-label">Easy</span>
+          <span style="font-size:10px;opacity:0.7;">4 ngày</span>
+        </button>
       </div>
     </div>
+  `;
 
-    ${card.note ? `
-      <div style="font-size:13px;color:var(--text);background:var(--pink-bg);padding:12px;border-radius:10px;margin-top:10px;line-height:1.8;">
-        <b>🪄 Giải thích:</b>
-        <div style="white-space:pre-line;margin-top:4px;">${esc(card.note)}</div>
-      </div>
-    ` : ''}
-
-    <div class="study-rating-row" style="margin-top:18px;">
-  <button class="study-rating-btn again" onclick="rateCard('again', 'cloze')">
-    <span class="rating-emoji">🔁</span>
-    <span class="rating-label">Again</span>
-    <span style="font-size:10px;opacity:0.7;">1 phút</span>
-  </button>
-
-  <button class="study-rating-btn hard" onclick="rateCard('hard', 'cloze')">
-    <span class="rating-emoji">😓</span>
-    <span class="rating-label">Hard</span>
-  </button>
-
-  <button class="study-rating-btn good" onclick="rateCard('good', 'cloze')">
-    <span class="rating-emoji">😊</span>
-    <span class="rating-label">Good</span>
-  </button>
-
-  <button class="study-rating-btn easy" onclick="rateCard('easy', 'cloze')">
-    <span class="rating-emoji">⭐</span>
-    <span class="rating-label">Easy</span>
-    <span style="font-size:10px;opacity:0.7;">4 ngày</span>
-  </button>
-</div>
-  </div>
-`;
-
-    setTimeout(() => {
-    speakEnglish(card.en);
-  }, 300);
+  setTimeout(() => speakEnglish(card.en), 300);
 }
 
 function renderStudyCard() {
