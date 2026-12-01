@@ -3114,9 +3114,9 @@
           Quản lý thẻ
         </button>
         <button class="study-secondary-btn" id="btnTranslatePassage">
-          <svg class="hand-icon"><use href="#icon-pencil-square"/></svg>
-          Dịch đoạn văn
-        </button>
+  <svg class="hand-icon"><use href="#icon-pencil-square"/></svg>
+  Luyện hội thoại
+</button>
         <button class="study-secondary-btn" id="btnImportCards">
           <svg class="hand-icon"><use href="#icon-upload"/></svg>
           Import
@@ -4242,32 +4242,102 @@
   </div>
 </div>
 
+
 <div class="overlay" id="translatePassageOverlay">
   <div class="modal">
     <div class="modal-handle"></div>
-    <h2>Dịch đoạn văn <button id="closeTranslateModal"><svg class="hand-icon"><use href="#icon-x"/></svg></button></h2>
 
-    <div id="translateStep1">
+    <h2>
+      Luyện hội thoại
+      <button id="closeTranslateModal">
+        <svg class="hand-icon"><use href="#icon-x"/></svg>
+      </button>
+    </h2>
+
+    <!-- DANH SÁCH HỘI THOẠI -->
+    <div id="conversationListView">
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">
+        Tạo các đoạn hội thoại A/B để luyện giao tiếp tiếng Anh.
+      </div>
+
+      <div id="conversationList"
+           style="display:flex;flex-direction:column;gap:10px;max-height:50vh;overflow-y:auto;">
+      </div>
+
+      <button class="save-btn" id="btnNewConversation" style="margin-top:14px;">
+        + Tạo hội thoại mới
+      </button>
+    </div>
+
+    <!-- TẠO / SỬA HỘI THOẠI -->
+    <div id="conversationEditorView" style="display:none;">
       <div class="field">
-        <label>Dán đoạn văn Tiếng Việt</label>
-        <textarea id="passageViInput" placeholder="Dán đoạn văn của bạn vào đây... (VD: Hôm nay trời đẹp. Tôi đi cà phê với bạn. Chúng tôi nói chuyện rất vui vẻ.)" style="min-height: 150px;"></textarea>
+        <label>Tên hội thoại</label>
+        <input id="conversationTitleInput"
+               type="text"
+               placeholder="VD: Đón tiếp khách tại quầy">
       </div>
-      <button class="save-btn" id="btnSplitPassage">
-        <svg class="hand-icon"><use href="#icon-list"/></svg> Tách thành từng câu
-      </button>
+
+      <div class="field">
+        <label>Nội dung hội thoại A/B</label>
+        <textarea id="conversationLinesInput"
+          placeholder="A: Hello! How can I help you?&#10;B: I would like to book two tickets.&#10;A: Certainly. What time would you prefer?"
+          style="min-height:220px;"></textarea>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:6px;line-height:1.5;">
+          Mỗi lượt viết trên một dòng, bắt đầu bằng A: hoặc B:.
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;">
+        <button class="study-secondary-btn" id="btnCancelConversation" style="flex:1;">
+          Quay lại
+        </button>
+        <button class="save-btn" id="btnSaveConversation" style="flex:1;">
+          Lưu hội thoại
+        </button>
+      </div>
     </div>
 
-    <div id="translateStep2" style="display: none;">
-      <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5;">
-        Đã tách thành <b id="passageSentenceCount" style="color: var(--pink-primary);">0</b> câu. Bạn có thể nhập bản dịch tiếng Anh ngay bên dưới.
+    <!-- MÀN HÌNH LUYỆN TẬP -->
+    <div id="conversationPracticeView" style="display:none;">
+      <div id="conversationPracticeInfo"
+           style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">
       </div>
-      <div id="passageSentenceList" style="display: flex; flex-direction: column; gap: 12px; max-height: 50vh; overflow-y: auto; padding-right: 4px; padding-bottom: 10px;"></div>
-      <button class="save-btn" id="btnSavePassageCards" style="margin-top: 10px;">
-        <svg class="hand-icon"><use href="#icon-save"/></svg> Lưu tất cả thành thẻ
-      </button>
+
+      <div id="conversationPrompt"
+           style="background:var(--pink-bg);padding:14px;border-radius:12px;line-height:1.6;margin-bottom:14px;">
+      </div>
+
+      <div class="field">
+        <label>Nhập câu tiếng Anh của bạn</label>
+        <textarea id="conversationAnswerInput"
+                  placeholder="Nhập câu trả lời..."
+                  style="min-height:100px;"></textarea>
+      </div>
+
+      <div id="conversationFeedback"
+           style="font-size:13px;line-height:1.6;margin:10px 0;">
+      </div>
+
+      <div id="conversationPracticeActions" style="display:flex;flex-direction:column;gap:10px;">
+        <button class="save-btn" id="btnCheckConversationAnswer">
+          Kiểm tra câu trả lời
+        </button>
+        <button class="study-secondary-btn" id="btnAcceptConversationAnswer" style="display:none;">
+          Chấp nhận câu trả lời này
+        </button>
+        <button class="study-secondary-btn" id="btnNextConversationTurn" style="display:none;">
+          Tiếp tục
+        </button>
+        <button class="study-secondary-btn" id="btnExitConversationPractice">
+          Thoát luyện tập
+        </button>
+      </div>
     </div>
+
   </div>
 </div>
+
 
 <div class="toast" id="toast"></div>
 
@@ -4335,6 +4405,8 @@ function hasPartOfSpeech(tags, type) {
   const GOAL_KEY = 'goal_v2';
   const EVENT_KEY = 'event_v1';
   const BILL_KEY = 'bills_v1';
+  const CONVERSATIONS_KEY = 'conversations_v1';
+let conversations = [];
 
   const DENOMINATIONS = [500000, 200000, 100000, 50000, 20000, 10000, 5000, 2000, 1000];
 
@@ -4595,6 +4667,12 @@ function hasPartOfSpeech(tags, type) {
       const rawBill = localStorage.getItem(BILL_KEY);
       bills = rawBill ? JSON.parse(rawBill) : [];
     } catch(e) { bills = []; }
+    try {
+  const rawConversations = localStorage.getItem(CONVERSATIONS_KEY);
+  conversations = rawConversations ? JSON.parse(rawConversations) : [];
+} catch(e) {
+  conversations = [];
+}
 
     applySettings();
     saveData();
@@ -4615,6 +4693,7 @@ function hasPartOfSpeech(tags, type) {
       localStorage.setItem('HABIT_KEY', JSON.stringify(habits));
       localStorage.setItem(EVENT_KEY, JSON.stringify(events));
       localStorage.setItem(BILL_KEY, JSON.stringify(bills));
+      localStorage.setItem(CONVERSATIONS_KEY, JSON.stringify(conversations));
     } catch(e) { toast('⚠️ Lỗi lưu dữ liệu'); }
   }
 
@@ -9291,7 +9370,6 @@ function saveFlashcards() {
   } catch(e) { toast('⚠️ Lỗi lưu thẻ'); }
 }
 window.saveFlashcards = saveFlashcards;
-
 function fcNormalize(str) {
   return String(str || '')
     .toLowerCase()
@@ -11575,100 +11653,590 @@ $('deleteBillBtn')?.addEventListener('click', () => {
   toast('🗑️ Đã xóa khoản');
 });
 
-/* ==================== DỊCH ĐOẠN VĂN ==================== */
-let passageSentences = [];
 
+/* ==================== LUYỆN HỘI THOẠI ==================== */
+
+let editingConversationId = null;
+let activeConversation = null;
+let conversationUserRole = null;
+let conversationTurnIndex = -1;
+let conversationChecked = false;
+
+// Mở danh sách hội thoại
 $('btnTranslatePassage').addEventListener('click', () => {
-  $('translateStep1').style.display = 'block';
-  $('translateStep2').style.display = 'none';
-  $('passageViInput').value = '';
-  passageSentences = [];
+  showConversationList();
   $('translatePassageOverlay').classList.add('show');
-  setTimeout(() => $('passageViInput').focus(), 300);
 });
 
-$('closeTranslateModal').addEventListener('click', () => $('translatePassageOverlay').classList.remove('show'));
-
-$('btnSplitPassage').addEventListener('click', () => {
-  const text = $('passageViInput').value.trim();
-  if (!text) return toast('Vui lòng dán đoạn văn');
-
-  const rawSentences = text.split(/(?<=[.?!])\s+/).filter(s => s.trim().length > 0);
-  if (!rawSentences.length) return toast('Không tìm thấy câu nào');
-
-  passageSentences = rawSentences.map((s, idx) => ({ id: 'temp_' + idx, vi: s.trim(), en: '' }));
-  renderPassageSentences();
-  $('translateStep1').style.display = 'none';
-  $('translateStep2').style.display = 'block';
+$('closeTranslateModal').addEventListener('click', () => {
+  $('translatePassageOverlay').classList.remove('show');
 });
 
-function renderPassageSentences() {
-  const list = $('passageSentenceList');
-  $('passageSentenceCount').textContent = passageSentences.length;
+function showConversationList() {
+  $('conversationListView').style.display = 'block';
+  $('conversationEditorView').style.display = 'none';
+  $('conversationPracticeView').style.display = 'none';
+  renderConversationList();
+}
 
-  if (!passageSentences.length) {
-    list.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 20px;">Không còn câu nào.</div>`;
-    $('btnSavePassageCards').style.display = 'none';
+// Hiển thị danh sách
+function renderConversationList() {
+  const list = $('conversationList');
+
+  if (!conversations.length) {
+    list.innerHTML = `
+      <div style="text-align:center;color:var(--text-muted);padding:24px;">
+        Chưa có hội thoại nào. Hãy tạo hội thoại đầu tiên nhé!
+      </div>`;
     return;
   }
 
-  $('btnSavePassageCards').style.display = 'flex';
-  list.innerHTML = passageSentences.map(s => `
-    <div style="background: var(--pink-bg); padding: 12px; border-radius: 12px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; position: relative;">
-      <button onclick="removePassageSentence('${s.id}')" style="position: absolute; top: 8px; right: 8px; background: #fef2f2; border: none; color: #dc2626; cursor: pointer; padding: 6px; border-radius: 6px;">
-        <svg class="hand-icon" style="width: 14px; height: 14px; stroke: currentColor;"><use href="#icon-trash"/></svg>
-      </button>
-      <div style="font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.5; padding-right: 30px;">
-        <span style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; display: block; margin-bottom: 4px;">Tiếng Việt</span>
-        ${esc(s.vi)}
+  list.innerHTML = conversations.map(c => `
+    <div style="background:var(--pink-bg);padding:12px;border:1px solid var(--border);border-radius:12px;">
+      <div style="font-weight:600;color:var(--text);margin-bottom:6px;">
+        ${esc(c.title)}
       </div>
-      <div>
-        <span style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; display: block; margin-bottom: 4px;">Bản dịch tiếng Anh</span>
-        <input type="text" class="passage-en-input" data-id="${s.id}" value="${esc(s.en || '')}" placeholder="Nhập tiếng Anh (hoặc để trống)..." style="width: 100%; padding: 10px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--pink-surface); color: var(--text); outline: none; font-family: inherit; font-size: 13.5px;">
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
+        ${c.lines.length} lượt thoại · Đã luyện ${c.practiceCount || 0} lần
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="save-btn" data-conversation-action="practice" data-id="${c.id}" style="flex:1;">
+          Luyện tập
+        </button>
+        <button class="study-secondary-btn" data-conversation-action="edit" data-id="${c.id}">
+          Sửa
+        </button>
+        <button class="study-secondary-btn" data-conversation-action="delete" data-id="${c.id}">
+          Xóa
+        </button>
       </div>
     </div>
   `).join('');
-
-  list.querySelectorAll('.passage-en-input').forEach(input => {
-    input.addEventListener('input', (e) => {
-      const item = passageSentences.find(x => x.id === e.target.dataset.id);
-      if (item) item.en = e.target.value;
-    });
-  });
 }
 
-window.removePassageSentence = function(id) {
-  passageSentences = passageSentences.filter(s => s.id !== id);
-  renderPassageSentences();
-};
+// Xử lý các nút trong danh sách
+$('conversationList').addEventListener('click', e => {
+  const btn = e.target.closest('[data-conversation-action]');
+  if (!btn) return;
 
-$('btnSavePassageCards').addEventListener('click', () => {
-  if (!passageSentences.length) return toast('Không có câu nào để lưu');
+  const id = btn.dataset.id;
+  const action = btn.dataset.conversationAction;
+  const conversation = conversations.find(c => c.id === id);
 
-  document.querySelectorAll('.passage-en-input').forEach(input => {
-    const item = passageSentences.find(x => x.id === input.dataset.id);
-    if (item) item.en = input.value;
-  });
+  if (!conversation) return;
 
-  const now = Date.now();
-  passageSentences.forEach((s, idx) => {
-    const enTrim = s.en.trim();
-    flashcards.push({
-      id: 'fc_passage_' + now + '_' + idx,
-      vi: s.vi,
-      en: enTrim,
-      note: enTrim ? '' : 'Dịch đoạn văn',
-      tag: 'Đoạn văn',
-      createdAt: now + idx,
-      sr: { interval: 0, ease: 2.5, due: now, reps: 0, lapses: 0, history: [] }
-    });
-  });
+  if (action === 'practice') {
+    startConversationPractice(conversation);
+  }
 
-  saveFlashcards();
-  $('translatePassageOverlay').classList.remove('show');
-  toast(`✅ Đã thêm ${passageSentences.length} câu vào bộ thẻ!`);
-  openManageView();
+  if (action === 'edit') {
+    editingConversationId = id;
+    $('conversationTitleInput').value = conversation.title;
+    $('conversationLinesInput').value = conversation.lines
+      .map(line => `${line.speaker}: ${line.text}`)
+      .join('\n');
+
+    $('conversationListView').style.display = 'none';
+    $('conversationEditorView').style.display = 'block';
+    $('conversationPracticeView').style.display = 'none';
+  }
+
+  if (action === 'delete') {
+    if (!confirm('Bạn có chắc muốn xóa hội thoại này?')) return;
+
+    conversations = conversations.filter(c => c.id !== id);
+    saveData();
+    renderConversationList();
+    toast('Đã xóa hội thoại');
+  }
 });
+
+// Tạo hội thoại mới
+$('btnNewConversation').addEventListener('click', () => {
+  editingConversationId = null;
+  $('conversationTitleInput').value = '';
+  $('conversationLinesInput').value = '';
+
+  $('conversationListView').style.display = 'none';
+  $('conversationEditorView').style.display = 'block';
+  $('conversationPracticeView').style.display = 'none';
+});
+
+// Quay lại danh sách
+$('btnCancelConversation').addEventListener('click', showConversationList);
+
+
+// Lưu hội thoại
+$('btnSaveConversation').addEventListener('click', () => {
+  const title = $('conversationTitleInput').value.trim();
+  const rawText = $('conversationLinesInput').value.trim();
+
+  if (!title) return toast('Vui lòng nhập tên hội thoại');
+  if (!rawText) return toast('Vui lòng nhập nội dung hội thoại');
+
+  const lines = rawText.split('\n')
+    .map(line => line.trim())
+    .filter(Boolean)
+    .map(line => {
+      const match = line.match(/^([AB])\s*:\s*(.+)$/i);
+      if (!match) return null;
+
+      return {
+        speaker: match[1].toUpperCase(),
+        text: match[2].trim(),
+        acceptedAnswers: []
+      };
+    });
+
+  if (lines.some(line => !line)) {
+    return toast('Mỗi dòng phải bắt đầu bằng A: hoặc B:');
+  }
+
+  if (lines.length < 2) {
+    return toast('Hội thoại cần ít nhất 2 lượt thoại');
+  }
+
+  if (!lines.some(line => line.speaker === 'A') ||
+      !lines.some(line => line.speaker === 'B')) {
+    return toast('Hội thoại cần có cả A và B');
+  }
+
+  if (editingConversationId) {
+    const item = conversations.find(c => c.id === editingConversationId);
+
+    if (item) {
+      // Giữ lại đáp án đã chấp nhận của những câu không thay đổi
+      lines.forEach((line, index) => {
+        const oldLine = item.lines[index];
+
+        if (
+          oldLine &&
+          oldLine.speaker === line.speaker &&
+          oldLine.text === line.text
+        ) {
+          line.acceptedAnswers = oldLine.acceptedAnswers || [];
+        }
+      });
+
+      item.title = title;
+      item.lines = lines;
+    }
+  } else {
+    conversations.push({
+      id: 'conversation_' + Date.now(),
+      title,
+      lines,
+      practiceCount: 0,
+      completedCount: 0
+    });
+  }
+
+  saveData();
+  toast('Đã lưu hội thoại');
+  showConversationList();
+});
+
+
+// Bắt đầu luyện tập
+function startConversationPractice(conversation) {
+  activeConversation = conversation;
+  conversationUserRole = Math.random() < 0.5 ? 'A' : 'B';
+
+  const firstTurn = conversation.lines.findIndex(
+    line => line.speaker === conversationUserRole
+  );
+
+  if (firstTurn === -1) {
+    return toast('Không tìm thấy lượt thoại của bạn');
+  }
+
+  conversationTurnIndex = firstTurn;
+  conversationChecked = false;
+
+  $('conversationListView').style.display = 'none';
+  $('conversationEditorView').style.display = 'none';
+  $('conversationPracticeView').style.display = 'block';
+
+  renderConversationTurn();
+}
+
+// Hiển thị lượt thoại hiện tại
+
+
+
+
+function renderConversationTurn() {
+  if (!activeConversation) return;
+
+  const lines = activeConversation.lines;
+  const history = lines.slice(0, conversationTurnIndex);
+
+  if (!window.conversationInputNode) {
+    window.conversationInputNode = $('conversationAnswerInput');
+    window.conversationCheckNode = $('btnCheckConversationAnswer');
+  }
+
+  const answerInput = window.conversationInputNode;
+  const checkButton = window.conversationCheckNode;
+
+  if (answerInput.closest('.field')) {
+    answerInput.closest('.field').style.display = 'none';
+  }
+
+  $('conversationPracticeInfo').textContent =
+    `${activeConversation.title} · Bạn đóng vai ${conversationUserRole}`;
+
+  $('conversationPrompt').innerHTML = `
+    <div style="
+      display:flex;align-items:center;gap:10px;
+      padding-bottom:12px;margin-bottom:16px;
+      border-bottom:1px solid var(--border);
+    ">
+      <div style="
+        width:38px;height:38px;border-radius:50%;
+        background:var(--pink-bg);
+        color:var(--pink-primary);
+        display:flex;align-items:center;justify-content:center;
+        font-weight:700;
+      ">
+        ${conversationUserRole === 'A' ? 'B' : 'A'}
+      </div>
+      <div>
+        <div style="font-weight:600;">Cuộc hội thoại</div>
+        <div style="font-size:11px;color:var(--text-muted);">
+          Nhân vật ${conversationUserRole === 'A' ? 'B' : 'A'}
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      ${history.map(line => {
+        const isMe = line.speaker === conversationUserRole;
+        const accepted = line.acceptedAnswers || [];
+
+        return `
+          <div style="
+            display:flex;
+            align-items:flex-end;
+            gap:7px;
+            justify-content:${isMe ? 'flex-end' : 'flex-start'};
+          ">
+            ${!isMe ? `
+              <div style="
+                width:28px;height:28px;flex-shrink:0;
+                border-radius:50%;
+                background:var(--pink-bg);
+                color:var(--pink-primary);
+                display:flex;align-items:center;justify-content:center;
+                font-size:12px;font-weight:700;
+              ">${line.speaker}</div>
+            ` : ''}
+
+            <div style="
+              max-width:80%;padding:11px 14px;
+              border-radius:${isMe ? '16px 16px 4px 16px' : '16px 16px 16px 4px'};
+              background:${isMe ? 'var(--pink-primary)' : 'var(--pink-surface)'};
+              color:${isMe ? '#fff' : 'var(--text)'};
+              border:1px solid ${isMe ? 'transparent' : 'var(--border)'};
+              line-height:1.55;overflow-wrap:anywhere;
+            ">
+              <div style="font-size:10px;opacity:.75;margin-bottom:4px;">
+                ${isMe ? 'Bạn' : 'Nhân vật ' + line.speaker}
+              </div>
+
+              ${line.lastAttempt ? `
+  <div style="font-size:11px;opacity:.75;margin-bottom:4px;">
+    Câu bạn đã nhập:
+  </div>
+  <div style="text-decoration:line-through;color:#fecaca;margin-bottom:8px;">
+    ${esc(line.lastAttempt)}
+  </div>
+  <div style="font-size:11px;opacity:.75;margin-bottom:4px;">
+    Đáp án đúng:
+  </div>
+` : ''}
+
+<div>${esc(line.text)}</div>
+
+              ${isMe && accepted.length ? `
+                <div style="
+                  margin-top:10px;padding-top:8px;
+                  border-top:1px solid rgba(255,255,255,.3);
+                  font-size:11px;
+                ">
+                  <div style="opacity:.75;margin-bottom:5px;">
+                    Đáp án tham khảo đã chấp nhận:
+                  </div>
+                  ${accepted.map(a => `
+                    <div style="margin-top:4px;">• ${esc(a)}</div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('')}
+
+      <div style="display:flex;justify-content:flex-end;gap:7px;">
+        <div style="
+          width:28px;height:28px;flex-shrink:0;
+          border-radius:50%;background:var(--pink-primary);
+          color:white;display:flex;align-items:center;
+          justify-content:center;font-size:12px;font-weight:700;
+        ">${conversationUserRole}</div>
+
+        <div style="
+          width:85%;padding:12px;
+          border-radius:16px 16px 4px 16px;
+          background:var(--pink-bg);
+          border:1px solid var(--border);
+        ">
+          <div style="font-size:11px;font-weight:600;color:var(--pink-primary);margin-bottom:8px;">
+            Bạn · Đang trả lời
+          </div>
+          <div id="conversationInputMount"></div> <div id="conversationAnswerReview"></div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const mount = $('conversationInputMount');
+
+  answerInput.value = '';
+  answerInput.disabled = false;
+  answerInput.style.display = 'block';
+  answerInput.placeholder = 'Nhập câu trả lời tiếng Anh...';
+
+  answerInput.style.cssText += `
+    width:100%;
+    min-height:75px;
+    padding:10px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    background:var(--pink-surface);
+    color:var(--text);
+    font-family:inherit;
+    font-size:14px;
+    outline:none;
+    resize:vertical;
+    box-sizing:border-box;
+  `;
+
+  checkButton.style.display = 'flex';
+  checkButton.style.width = '100%';
+  checkButton.style.marginTop = '8px';
+
+  mount.appendChild(answerInput);
+  mount.appendChild(checkButton);
+
+  $('conversationFeedback').innerHTML = '';
+  $('btnAcceptConversationAnswer').style.display = 'none';
+  $('btnNextConversationTurn').style.display = 'none';
+
+  conversationChecked = false;
+}
+
+
+
+
+// Chuẩn hóa câu để so sánh
+function normalizeConversationAnswer(text) {
+  return text.toLowerCase()
+    .trim()
+    .replace(/[.,!?;:'"“”‘’]/g, '')
+    .replace(/\s+/g, ' ');
+}
+
+// Kiểm tra câu trả lời
+
+
+
+
+$('btnCheckConversationAnswer').addEventListener('click', () => {
+  if (!activeConversation || conversationChecked) return;
+
+  const answer = $('conversationAnswerInput').value.trim();
+  if (!answer) return toast('Bạn chưa nhập câu trả lời');
+
+  const line = activeConversation.lines[conversationTurnIndex];
+  const expected = line.text;
+  const accepted = line.acceptedAnswers || [];
+
+  const normalizedAnswer = normalizeConversationAnswer(answer);
+
+  const isCorrect =
+    normalizedAnswer === normalizeConversationAnswer(expected) ||
+    accepted.some(item =>
+      normalizedAnswer === normalizeConversationAnswer(item)
+    );
+
+  conversationChecked = true;
+  $('conversationAnswerInput').disabled = true;
+  $('btnCheckConversationAnswer').style.display = 'none';
+
+  if (isCorrect) {
+    $('btnAcceptConversationAnswer').style.display = 'none';
+    $('btnNextConversationTurn').style.display = 'none';
+
+    $('conversationAnswerReview').innerHTML = `
+      <div style="color:#16a34a;font-weight:600;margin-top:10px;">
+        ✓ Chính xác!
+      </div>
+    `;
+
+    setTimeout(() => {
+      nextConversationTurn();
+    }, 800);
+
+  } else {
+    // Lưu câu trả lời sai vào dữ liệu hội thoại
+    line.lastAttempt = answer;
+    saveData();
+
+    $('conversationAnswerReview').innerHTML = `
+      <div style="
+        margin-top:10px;padding-top:10px;
+        border-top:1px solid var(--border);
+      ">
+        <div style="color:#dc2626;font-weight:600;margin-bottom:8px;">
+          Chưa chính xác
+        </div>
+
+        <div style="font-size:12px;color:var(--text-muted);">
+          Câu bạn đã nhập:
+        </div>
+        <div style="
+          text-decoration:line-through;
+          color:#dc2626;margin-bottom:10px;
+        ">
+          ${esc(answer)}
+        </div>
+
+        <div style="font-size:12px;color:var(--text-muted);">
+          Đáp án tham khảo:
+        </div>
+
+        <div style="font-weight:600;color:var(--text);margin-top:4px;">
+          ${esc(expected)}
+        </div>
+
+        ${accepted.length ? `
+          <div style="margin-top:8px;">
+            ${accepted.map(item => `
+              <div style="margin-top:5px;color:var(--text);">
+                • ${esc(item)}
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+    `;
+
+    $('btnAcceptConversationAnswer').style.display = 'flex';
+    $('btnNextConversationTurn').style.display = 'flex';
+    $('btnNextConversationTurn').textContent = 'Tiếp theo';
+  }
+});
+
+
+
+
+
+// Chuyển sang lượt tiếp theo
+
+
+function nextConversationTurn() {
+  if (!activeConversation) return;
+
+  const lines = activeConversation.lines;
+  let nextIndex = conversationTurnIndex + 1;
+
+  // Bỏ qua lượt của nhân vật còn lại
+  // để chuyển thẳng đến lượt nhập tiếp theo của bạn
+  while (
+    nextIndex < lines.length &&
+    lines[nextIndex].speaker !== conversationUserRole
+  ) {
+    nextIndex++;
+  }
+
+  // Đã hết hội thoại
+  if (nextIndex >= lines.length) {
+    activeConversation.completedCount =
+      (activeConversation.completedCount || 0) + 1;
+
+    saveData();
+
+    $('conversationPracticeInfo').textContent = 'Hoàn thành hội thoại';
+    $('conversationPrompt').innerHTML = `
+      <div style="text-align:center;padding:20px 0;">
+        <div style="font-size:32px;margin-bottom:10px;">🎉</div>
+        <div style="font-weight:600;color:var(--pink-primary);">
+          Bạn đã hoàn thành hội thoại!
+        </div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:8px;">
+          Hãy luyện lại để ghi nhớ tốt hơn nhé.
+        </div>
+      </div>
+    `;
+
+    $('conversationAnswerInput').style.display = 'none';
+    $('conversationFeedback').innerHTML = '';
+    $('btnCheckConversationAnswer').style.display = 'none';
+    $('btnAcceptConversationAnswer').style.display = 'none';
+    $('btnNextConversationTurn').style.display = 'none';
+    return;
+  }
+
+  conversationTurnIndex = nextIndex;
+  conversationChecked = false;
+
+  // Hiện lịch sử hội thoại và ô nhập câu tiếp theo
+  renderConversationTurn();
+}
+
+
+$('btnAcceptConversationAnswer').addEventListener('click', () => {
+  if (!activeConversation || !conversationChecked) return;
+
+  const line = activeConversation.lines[conversationTurnIndex];
+  const answer = $('conversationAnswerInput').value.trim();
+
+  if (!line.acceptedAnswers) {
+    line.acceptedAnswers = [];
+  }
+
+  const alreadyExists = line.acceptedAnswers.some(
+    item =>
+      normalizeConversationAnswer(item) ===
+      normalizeConversationAnswer(answer)
+  );
+
+  if (!alreadyExists && answer) {
+    line.acceptedAnswers.push(answer);
+    saveData();
+    toast('Đã thêm câu trả lời vào đáp án tham khảo');
+  } else {
+    toast('Câu trả lời này đã có trong danh sách tham khảo');
+  }
+
+  nextConversationTurn();
+});
+
+
+
+
+
+$('btnNextConversationTurn').addEventListener('click', nextConversationTurn);
+
+// Thoát luyện tập
+$('btnExitConversationPractice').addEventListener('click', () => {
+  activeConversation = null;
+  $('conversationAnswerInput').style.display = 'block';
+  $('conversationAnswerInput').disabled = false;
+  showConversationList();
+});
+
 
 /* ============================================================
    FIX LỖI MÚI GIỜ / QUA NGÀY MỚI KHÔNG TỰ CẬP NHẬT
