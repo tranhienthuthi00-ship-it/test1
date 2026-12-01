@@ -3228,7 +3228,14 @@
   <span style="font-size:26px;">𓇼</span>
   <span>Luyện hội thoại</span>
 </button>
-
+<button
+  class="study-main-btn"
+  onclick="showListeningPage()"
+  style="margin:0;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;"
+>
+  <span style="font-size:26px;">𓇼</span>
+  <span>Nghe và chép</span>
+</button>
 </div>
       </div>
     </div>
@@ -3248,6 +3255,90 @@
       </div>
       <div id="stSessionContent"></div>
     </div>
+
+<!-- TRANG NGHE VÀ CHÉP -->
+<div id="listeningPage" style="display:none;width:100%;">
+
+  <div class="study-progress-bar" style="justify-content:flex-start;gap:12px;">
+    <button
+      id="closeListeningPage"
+      class="study-secondary-btn"
+      style="width:40px;height:40px;padding:0;flex-shrink:0;border-style:solid;"
+    >
+      <svg class="hand-icon"><use href="#icon-arrow-left"/></svg>
+    </button>
+
+    <div style="font-size:17px;font-weight:700;color:var(--pink-dark);">
+      Nghe và chép
+    </div>
+  </div>
+
+  <!-- CHỌN CHẾ ĐỘ -->
+  <div id="listeningModeView" class="study-card">
+    <div class="study-card-label">Chọn phương pháp luyện nghe</div>
+
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px;">
+
+      <button class="study-main-btn" onclick="startListeningWordMode()"
+        style="margin:0;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+        <span style="font-size:26px;">𓇼</span>
+        <span>Nghe từ</span>
+      </button>
+
+      <button class="study-main-btn" onclick="startListeningSentenceMode()"
+        style="margin:0;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+        <span style="font-size:26px;">𓇼</span>
+        <span>Nghe câu</span>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- MÀN HÌNH LUYỆN NGHE -->
+ <div id="listeningPracticeView" style="display:none;">
+
+  <div class="study-card">
+
+    <div class="study-card-label" id="listeningProgress">
+      Nghe câu
+    </div>
+
+    <div style="margin-top:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;">
+      <button type="button" id="btnPlayListening"
+        style="width:42px;height:42px;border-radius:50%;background:var(--pink-primary);border:none;color:white;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm);">
+        <svg class="hand-icon" style="width:20px;height:20px;stroke:white;">
+          <use href="#icon-bell"/>
+        </svg>
+      </button>
+      <div style="margin-top:8px;font-size:13px;color:var(--text-muted);">
+        Nghe lại
+      </div>
+    </div>
+
+    <div style="margin-top:20px;">
+      <div class="study-card-label">Nghe và chép lại bằng tiếng Anh</div>
+      <textarea
+        class="study-answer-input"
+        id="listeningAnswerInput"
+        placeholder="Nhập câu trả lời của bạn..."
+      ></textarea>
+    </div>
+
+    <div id="listeningFeedback"
+      style="font-size:13px;text-align:center;margin-top:12px;">
+    </div>
+
+    <button id="btnRestartListening"
+      class="study-main-btn"
+      style="display:none;margin-top:16px;">
+      ↻ Luyện lại
+    </button>
+
+  </div>
+</div>
+
+</div>
+
 <!-- TRANG LUYỆN HỘI THOẠI -->
 <div id="conversationPage" style="display:none;width:100%;">
 
@@ -9388,7 +9479,12 @@ let studySession = {
   currentCard: null,
   answered: false
 };
-
+let listeningSession = {
+  queue: [],
+  currentIndex: 0,
+  currentCard: null,
+  mode: ''
+};
 function loadFlashcards() {
   try {
     const raw = localStorage.getItem(FC_KEY);
@@ -9475,6 +9571,118 @@ function getDueCards() {
 
   return [...dueReviewCards, ...selectedNewCards];
 }
+function getListeningCards() {
+  const dueCards = getDueCards().filter(card =>
+    card.en?.trim() &&
+    card.tag !== 'Đoạn văn'
+  );
+
+  const allCards = flashcards.filter(card =>
+    card.en?.trim() &&
+    card.tag !== 'Đoạn văn'
+  );
+
+  const dueSet = new Set(dueCards);
+  const otherCards = allCards.filter(card => !dueSet.has(card));
+
+  const dueCount = Math.round(allCards.length * 0.7);
+  const randomCount = allCards.length - dueCount;
+
+  const shuffle = arr => arr.slice().sort(() => Math.random() - 0.5);
+
+  return shuffle(dueCards)
+    .slice(0, dueCount)
+    .concat(shuffle(otherCards).slice(0, randomCount))
+    .sort(() => Math.random() - 0.5);
+}
+function speakListeningText(text) {
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'en-US';
+  utterance.rate = 1;
+  utterance.pitch = 1;
+
+  window.speechSynthesis.speak(utterance);
+}
+window.startListeningSentenceMode = function() {
+  const cards = getListeningCards();
+
+  if (cards.length === 0) {
+    toast('Chưa có câu tiếng Anh nào!');
+    return;
+  }
+
+  listeningSession.mode = 'sentence';
+  listeningSession.queue = cards;
+  listeningSession.currentIndex = 0;
+  listeningSession.currentCard = cards[0];
+
+  $('listeningModeView').style.display = 'none';
+  $('listeningPracticeView').style.display = 'block';
+
+  renderListeningQuestion();
+};
+$('btnRestartListening').addEventListener('click', () => {
+  $('listeningAnswerInput').disabled = false;
+  $('btnRestartListening').style.display = 'none';
+
+  startListeningSentenceMode();
+});
+function renderListeningQuestion() {
+  const session = listeningSession;
+  const card = session.queue[session.currentIndex];
+
+  if (!card) return;
+
+  session.currentCard = card;
+
+  $('listeningProgress').textContent =
+    `Câu ${session.currentIndex + 1} / ${session.queue.length}`;
+
+  $('listeningAnswerInput').value = '';
+  $('listeningFeedback').textContent = '';
+
+  speakListeningText(card.en);
+}
+$('btnPlayListening').addEventListener('click', () => {
+  const card = listeningSession.currentCard;
+
+  if (card) {
+    speakListeningText(card.en);
+  }
+});
+$('listeningAnswerInput').addEventListener('input', () => {
+  const input = $('listeningAnswerInput');
+  const card = listeningSession.currentCard;
+
+  if (!card || listeningSession.mode !== 'sentence') return;
+
+  const userAnswer = input.value.trim().replace(/\s+/g, ' ');
+  const correctAnswer = card.en.trim().replace(/\s+/g, ' ');
+
+  if (userAnswer.toLowerCase() === correctAnswer.toLowerCase()) {
+    $('listeningFeedback').textContent = '✓ Chính xác!';
+    $('listeningFeedback').style.color = 'green';
+
+    listeningSession.currentIndex++;
+
+    setTimeout(() => {
+      if (listeningSession.currentIndex < listeningSession.queue.length) {
+        renderListeningQuestion();
+      } else {
+        $('listeningProgress').textContent = 'Hoàn thành!';
+        $('listeningAnswerInput').disabled = true;
+        $('listeningFeedback').textContent = '🎉 Bạn đã hoàn thành lượt nghe!';
+        $('btnRestartListening').style.display = 'block';
+      }
+    }, 500);
+  }
+  else {
+  $('listeningFeedback').textContent = 'Chưa chính xác, thử lại nhé!';
+  $('listeningFeedback').style.color = '#e57373';
+}
+});
 
 function renderStudyMain() {
   const total = flashcards.length;
@@ -11707,6 +11915,28 @@ window.showConversationListPage = function() {
   $('conversationPage').style.display = 'flex';
   showConversationList();
 };
+window.showListeningPage = function() {
+  $('studyMainView').style.display = 'none';
+  $('studySessionView').style.display = 'block';
+
+  $('studyModeView').style.display = 'none';
+  $('studyPracticeView').style.display = 'none';
+
+  $('conversationPage').style.display = 'none';
+  $('listeningPage').style.display = 'block';
+
+  $('listeningModeView').style.display = 'block';
+  $('listeningPracticeView').style.display = 'none';
+};
+$('closeListeningPage').addEventListener('click', () => {
+  window.speechSynthesis.cancel();
+
+  $('listeningPage').style.display = 'none';
+  $('listeningPracticeView').style.display = 'none';
+  $('listeningModeView').style.display = 'block';
+
+  $('studyModeView').style.display = 'block';
+});
 
 $('closeTranslateModal').addEventListener('click', () => {
   $('conversationPage').style.display = 'none';
