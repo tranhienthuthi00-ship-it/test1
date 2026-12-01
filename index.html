@@ -9450,11 +9450,11 @@ window.startTranslationMode = function() {
   renderStudyCard();
 };
 window.startClozeMode = function() {
-  const allCards = flashcards.filter(card =>
-    card.en &&
-    card.en.trim() !== '' &&
-    card.tag !== 'Đoạn văn'
-  );
+  const allCards = getDueCards().filter(card =>
+  card.en &&
+  card.en.trim() !== '' &&
+  card.tag !== 'Đoạn văn'
+);
 
   if (allCards.length === 0) {
     toast('Chưa có câu tiếng Anh nào!');
@@ -9476,11 +9476,11 @@ window.startClozeMode = function() {
 
 // BẮT ĐẦU SENTENCE DETECTIVE
 window.startDetectiveLevel = function() {
-  const allCards = flashcards.filter(card =>
-    card.en &&
-    card.en.trim() !== '' &&
-    card.tag !== 'Đoạn văn'
-  );
+  const allCards = getDueCards().filter(card =>
+  card.en &&
+  card.en.trim() !== '' &&
+  card.tag !== 'Đoạn văn'
+);
 
   studySession.mode = 'detective';
   studySession.detectiveLevel = 'easy';
