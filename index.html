@@ -1571,7 +1571,46 @@
   .study-secondary-btn svg { width: 16px; height: 16px; }
 
   .study-screen { padding: 20px 16px; display: flex; flex-direction: column; gap: 16px; min-height: calc(100vh - var(--nav-bottom) - 40px); }
-  .study-progress-bar { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: var(--text-muted); }
+ 
+/* Giao diện trang luyện hội thoại */
+#conversationPage {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+#conversationPage h2 {
+  color: var(--pink-dark);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+#conversationPage #conversationListView,
+#conversationPage #conversationEditorView,
+#conversationPage #conversationPracticeView {
+  background: var(--pink-surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: var(--shadow-md);
+  box-sizing: border-box;
+  width: 100%;
+}
+#conversationPage #conversationList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: none;
+  overflow: visible;
+}
+
+#conversationPage .field {
+  margin-bottom: 14px;
+}
+
+   .study-progress-bar { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: var(--text-muted); }
   .study-progress-bar .progress-count { color: var(--pink-primary); }
   .study-card { background: var(--pink-surface); border-radius: 20px; padding: 24px 20px; box-shadow: var(--shadow-md); border: 1px solid var(--border); }
   .study-card-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
@@ -2263,13 +2302,6 @@
   flex-direction: column;
   gap: 0;
   width: 100%;
-}
-/* Modal luyện hội thoại full chiều cao */
-#translatePassageOverlay .modal {
-  height: 100dvh;
-  max-height: 100dvh;
-  border-radius: 24px 24px 0 0;
-  overflow-y: auto;
 }
 </style>
 </head>
@@ -3120,10 +3152,6 @@
           <svg class="hand-icon"><use href="#icon-list"/></svg>
           Quản lý thẻ
         </button>
-        <button class="study-secondary-btn" id="btnTranslatePassage">
-  <svg class="hand-icon"><use href="#icon-pencil-square"/></svg>
-  Luyện hội thoại
-</button>
         <button class="study-secondary-btn" id="btnImportCards">
           <svg class="hand-icon"><use href="#icon-upload"/></svg>
           Import
@@ -3191,14 +3219,16 @@
     <span style="font-size:26px;">𓇼</span>
     <span>Đục lỗ</span>
   </button>
-  <button
-    class="study-main-btn"
-    onclick="startDetectiveLevel()"
-    style="margin:0;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;"
-  >
-    <span style="font-size:26px;">𓇼</span>
-    <span>Sentence Detective</span>
-  </button>
+  
+<button
+  class="study-main-btn"
+  onclick="showConversationListPage()"
+  style="margin:0;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;"
+>
+  <span style="font-size:26px;">𓇼</span>
+  <span>Luyện hội thoại</span>
+</button>
+
 </div>
       </div>
     </div>
@@ -3218,7 +3248,101 @@
       </div>
       <div id="stSessionContent"></div>
     </div>
+<!-- TRANG LUYỆN HỘI THOẠI -->
+<div id="conversationPage" style="display:none;width:100%;">
 
+  <div class="study-progress-bar" style="justify-content:flex-start;gap:12px;">
+  <button
+    id="closeTranslateModal"
+    class="study-secondary-btn"
+    style="width:40px;height:40px;padding:0;flex-shrink:0;border-style:solid;"
+  >
+    <svg class="hand-icon"><use href="#icon-arrow-left"/></svg>
+  </button>
+  <div style="font-size:17px;font-weight:700;color:var(--pink-dark);">
+    Luyện hội thoại
+  </div>
+</div>
+
+  <!-- DANH SÁCH HỘI THOẠI -->
+  <div id="conversationListView">
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">
+      Tạo các đoạn hội thoại A/B để luyện giao tiếp tiếng Anh.
+    </div>
+
+    <div id="conversationList"
+         style="display:flex;flex-direction:column;gap:10px;">
+    </div>
+
+    <button class="save-btn" id="btnNewConversation" style="margin-top:14px;">
+      + Tạo hội thoại mới
+    </button>
+  </div>
+
+  <!-- TẠO / SỬA HỘI THOẠI -->
+  <div id="conversationEditorView" style="display:none;">
+    <div class="field">
+      <label>Tên hội thoại</label>
+      <input id="conversationTitleInput"
+             type="text"
+             placeholder="VD: Đón tiếp khách tại quầy">
+    </div>
+
+    <div class="field">
+      <label>Nội dung hội thoại A/B</label>
+      <textarea id="conversationLinesInput"
+        placeholder="A: Hello! How can I help you?&#10;B: I would like to book two tickets.&#10;A: Certainly. What time would you prefer?"
+        style="min-height:220px;"></textarea>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:6px;line-height:1.5;">
+        Mỗi lượt viết trên một dòng, bắt đầu bằng A: hoặc B:.
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;">
+      <button class="study-secondary-btn" id="btnCancelConversation" style="flex:1;">
+  Quay lại
+</button>
+      <button class="save-btn" id="btnSaveConversation" style="flex:1;">
+        Lưu hội thoại
+      </button>
+    </div>
+  </div>
+
+  <!-- MÀN HÌNH LUYỆN TẬP -->
+  <div id="conversationPracticeView" style="display:none;">
+    <div id="conversationPracticeInfo"
+         style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">
+    </div>
+
+    <div id="conversationPrompt"
+         style="background:var(--pink-bg);padding:14px;border-radius:12px;line-height:1.6;margin-bottom:14px;">
+    </div>
+
+    <div class="field">
+      <label>Nhập câu tiếng Anh của bạn</label>
+      <textarea id="conversationAnswerInput"
+                placeholder="Nhập câu trả lời..."
+                style="min-height:100px;"></textarea>
+    </div>
+
+    <div id="conversationFeedback"
+         style="font-size:13px;line-height:1.6;margin:10px 0;">
+    </div>
+
+    <div id="conversationPracticeActions"
+         style="display:flex;flex-direction:column;gap:10px;">
+      <button class="save-btn" id="btnCheckConversationAnswer">
+        Kiểm tra câu trả lời
+      </button>
+      <button class="study-secondary-btn" id="btnAcceptConversationAnswer" style="display:none;">
+        Chấp nhận câu trả lời này
+      </button>
+      <button class="study-secondary-btn" id="btnNextConversationTurn" style="display:none;">
+        Tiếp tục
+    </div>
+  </div>
+
+</div>
   </div>
 </div>
   
@@ -4248,103 +4372,6 @@
     </div>
   </div>
 </div>
-
-
-<div class="overlay" id="translatePassageOverlay">
-  <div class="modal">
-    <div class="modal-handle"></div>
-
-    <h2>
-      Luyện hội thoại
-      <button id="closeTranslateModal">
-        <svg class="hand-icon"><use href="#icon-x"/></svg>
-      </button>
-    </h2>
-
-    <!-- DANH SÁCH HỘI THOẠI -->
-    <div id="conversationListView">
-      <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">
-        Tạo các đoạn hội thoại A/B để luyện giao tiếp tiếng Anh.
-      </div>
-
-      <div id="conversationList"
-           style="display:flex;flex-direction:column;gap:10px;max-height:50vh;overflow-y:auto;">
-      </div>
-
-      <button class="save-btn" id="btnNewConversation" style="margin-top:14px;">
-        + Tạo hội thoại mới
-      </button>
-    </div>
-
-    <!-- TẠO / SỬA HỘI THOẠI -->
-    <div id="conversationEditorView" style="display:none;">
-      <div class="field">
-        <label>Tên hội thoại</label>
-        <input id="conversationTitleInput"
-               type="text"
-               placeholder="VD: Đón tiếp khách tại quầy">
-      </div>
-
-      <div class="field">
-        <label>Nội dung hội thoại A/B</label>
-        <textarea id="conversationLinesInput"
-          placeholder="A: Hello! How can I help you?&#10;B: I would like to book two tickets.&#10;A: Certainly. What time would you prefer?"
-          style="min-height:220px;"></textarea>
-        <div style="font-size:12px;color:var(--text-muted);margin-top:6px;line-height:1.5;">
-          Mỗi lượt viết trên một dòng, bắt đầu bằng A: hoặc B:.
-        </div>
-      </div>
-
-      <div style="display:flex;gap:10px;">
-        <button class="study-secondary-btn" id="btnCancelConversation" style="flex:1;">
-          Quay lại
-        </button>
-        <button class="save-btn" id="btnSaveConversation" style="flex:1;">
-          Lưu hội thoại
-        </button>
-      </div>
-    </div>
-
-    <!-- MÀN HÌNH LUYỆN TẬP -->
-    <div id="conversationPracticeView" style="display:none;">
-      <div id="conversationPracticeInfo"
-           style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">
-      </div>
-
-      <div id="conversationPrompt"
-           style="background:var(--pink-bg);padding:14px;border-radius:12px;line-height:1.6;margin-bottom:14px;">
-      </div>
-
-      <div class="field">
-        <label>Nhập câu tiếng Anh của bạn</label>
-        <textarea id="conversationAnswerInput"
-                  placeholder="Nhập câu trả lời..."
-                  style="min-height:100px;"></textarea>
-      </div>
-
-      <div id="conversationFeedback"
-           style="font-size:13px;line-height:1.6;margin:10px 0;">
-      </div>
-
-      <div id="conversationPracticeActions" style="display:flex;flex-direction:column;gap:10px;">
-        <button class="save-btn" id="btnCheckConversationAnswer">
-          Kiểm tra câu trả lời
-        </button>
-        <button class="study-secondary-btn" id="btnAcceptConversationAnswer" style="display:none;">
-          Chấp nhận câu trả lời này
-        </button>
-        <button class="study-secondary-btn" id="btnNextConversationTurn" style="display:none;">
-          Tiếp tục
-        </button>
-        <button class="study-secondary-btn" id="btnExitConversationPractice">
-          Thoát luyện tập
-        </button>
-      </div>
-    </div>
-
-  </div>
-</div>
-
 
 <div class="toast" id="toast"></div>
 
@@ -11670,13 +11697,20 @@ let conversationTurnIndex = -1;
 let conversationChecked = false;
 
 // Mở danh sách hội thoại
-$('btnTranslatePassage').addEventListener('click', () => {
+window.showConversationListPage = function() {
+  $('studyMainView').style.display = 'none';
+  $('studySessionView').style.display = 'block';
+
+  $('studyModeView').style.display = 'none';
+  $('studyPracticeView').style.display = 'none';
+
+  $('conversationPage').style.display = 'flex';
   showConversationList();
-  $('translatePassageOverlay').classList.add('show');
-});
+};
 
 $('closeTranslateModal').addEventListener('click', () => {
-  $('translatePassageOverlay').classList.remove('show');
+  $('conversationPage').style.display = 'none';
+  $('studyModeView').style.display = 'block';
 });
 
 function showConversationList() {
@@ -11706,17 +11740,20 @@ function renderConversationList() {
       <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
         ${c.lines.length} lượt thoại · Đã luyện ${c.practiceCount || 0} lần
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="save-btn" data-conversation-action="practice" data-id="${c.id}" style="flex:1;">
-          Luyện tập
-        </button>
-        <button class="study-secondary-btn" data-conversation-action="edit" data-id="${c.id}">
-          Sửa
-        </button>
-        <button class="study-secondary-btn" data-conversation-action="delete" data-id="${c.id}">
-          Xóa
-        </button>
-      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+  <button class="save-btn" data-conversation-action="practice" data-id="${c.id}"
+    style="flex:1;padding:8px 10px;font-size:13px;">
+    Luyện tập
+  </button>
+  <button class="study-secondary-btn" data-conversation-action="edit" data-id="${c.id}"
+    style="padding:8px 12px;font-size:13px;">
+    Sửa
+  </button>
+  <button class="study-secondary-btn" data-conversation-action="delete" data-id="${c.id}"
+    style="padding:8px 12px;font-size:13px;">
+    Xóa
+  </button>
+</div>
     </div>
   `).join('');
 }
@@ -12235,14 +12272,6 @@ $('btnAcceptConversationAnswer').addEventListener('click', () => {
 
 
 $('btnNextConversationTurn').addEventListener('click', nextConversationTurn);
-
-// Thoát luyện tập
-$('btnExitConversationPractice').addEventListener('click', () => {
-  activeConversation = null;
-  $('conversationAnswerInput').style.display = 'block';
-  $('conversationAnswerInput').disabled = false;
-  showConversationList();
-});
 
 
 /* ============================================================
