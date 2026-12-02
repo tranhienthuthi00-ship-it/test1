@@ -10760,7 +10760,7 @@ function renderStudyCard() {
       }
     });
   }
-
+    setTimeout(() => speakListeningText(card.en), 300);
   setTimeout(() => $('stUserAnswer').focus(), 200);
 }
 
@@ -11503,35 +11503,7 @@ window.speakEnglish = function(text) {
     return;
   }
 
-  window.speechSynthesis.cancel();
-
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = 'en-US';
-  utter.rate = 0.9;
-  utter.pitch = 1.0;
-
-  const voices = window.speechSynthesis.getVoices();
-  let selectedVoice = voices.find(v => v.name.includes('Evan'));
-
-  if (!selectedVoice) {
-    const premiumVoices = [
-      'Samantha', 'Alex', 'Daniel', 'Karen',
-      'Google US English', 'Google UK English Female',
-      'Microsoft Aria Online', 'Microsoft Jenny Online'
-    ];
-    for (let name of premiumVoices) {
-      selectedVoice = voices.find(v => v.name.includes(name) && v.lang.startsWith('en'));
-      if (selectedVoice) break;
-    }
-  }
-
-  if (!selectedVoice) {
-    selectedVoice = voices.find(v => v.lang === 'en-US') || voices.find(v => v.lang.startsWith('en'));
-  }
-
-  if (selectedVoice) utter.voice = selectedVoice;
-
-  window.speechSynthesis.speak(utter);
+  speakListeningText(text);
 };
 
 $('btnExportCards').addEventListener('click', () => {
