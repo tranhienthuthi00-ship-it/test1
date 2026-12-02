@@ -3259,19 +3259,16 @@
 <!-- TRANG NGHE VÀ CHÉP -->
 <div id="listeningPage" style="display:none;width:100%;">
 
-  <div class="study-progress-bar" style="justify-content:flex-start;gap:12px;">
-    <button
-      id="closeListeningPage"
-      class="study-secondary-btn"
-      style="width:40px;height:40px;padding:0;flex-shrink:0;border-style:solid;"
-    >
-      <svg class="hand-icon"><use href="#icon-arrow-left"/></svg>
-    </button>
-
-    <div style="font-size:17px;font-weight:700;color:var(--pink-dark);">
-      Nghe và chép
-    </div>
+  <div class="study-progress-bar">
+  <div id="closeListeningPage"
+    onclick="showListeningPage()"
+    style="cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--text-muted);">
+    <svg class="hand-icon" style="width:16px;height:16px;">
+      <use href="#icon-arrow-left"/>
+    </svg>
+    Thoát
   </div>
+</div>
 
   <!-- CHỌN CHẾ ĐỘ -->
   <div id="listeningModeView" class="study-card">
@@ -3342,16 +3339,13 @@
 <!-- TRANG LUYỆN HỘI THOẠI -->
 <div id="conversationPage" style="display:none;width:100%;">
 
-  <div class="study-progress-bar" style="justify-content:flex-start;gap:12px;">
-  <button
-    id="closeTranslateModal"
-    class="study-secondary-btn"
-    style="width:40px;height:40px;padding:0;flex-shrink:0;border-style:solid;"
-  >
-    <svg class="hand-icon"><use href="#icon-arrow-left"/></svg>
-  </button>
-  <div style="font-size:17px;font-weight:700;color:var(--pink-dark);">
-    Luyện hội thoại
+  <div class="study-progress-bar">
+  <div id="closeTranslateModal"
+    style="cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--text-muted);">
+    <svg class="hand-icon" style="width:16px;height:16px;">
+      <use href="#icon-arrow-left"/>
+    </svg>
+    Thoát
   </div>
 </div>
 
@@ -3390,9 +3384,6 @@
     </div>
 
     <div style="display:flex;gap:10px;">
-      <button class="study-secondary-btn" id="btnCancelConversation" style="flex:1;">
-  Quay lại
-</button>
       <button class="save-btn" id="btnSaveConversation" style="flex:1;">
         Lưu hội thoại
       </button>
