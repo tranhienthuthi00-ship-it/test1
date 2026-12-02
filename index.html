@@ -10162,7 +10162,7 @@ const comparedAnswer = Array.from(
       </div>
 
       <div style="padding:7px 0;line-height:1.6;">
-  ${esc(studySession.currentCard.note || 'Chưa có ghi chú.')}
+  ${studySession.currentCard.note || 'Chưa có ghi chú.'}
 </div>
     </div>
 
@@ -10760,7 +10760,7 @@ function renderStudyCard() {
       }
     });
   }
-   
+    setTimeout(() => speakListeningText(card.en), 300);
   setTimeout(() => $('stUserAnswer').focus(), 200);
 }
 
