@@ -9590,9 +9590,9 @@ function speakListeningText(text) {
   window.speechSynthesis.cancel();
 
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'en-US';
-  utterance.rate = 1;
-  utterance.pitch = 1;
+utterance.lang = 'en-US';
+  utterance.rate = 0.92;
+utterance.pitch = 1.05;
 
   window.speechSynthesis.speak(utterance);
 }
@@ -12315,7 +12315,14 @@ function renderConversationTurn() {
   $('conversationFeedback').innerHTML = '';
   $('btnAcceptConversationAnswer').style.display = 'none';
   $('btnNextConversationTurn').style.display = 'none';
+  // Tự đọc lời thoại gần nhất của nhân vật máy
+const machineLine = [...history]
+  .reverse()
+  .find(line => line.speaker !== conversationUserRole);
 
+if (machineLine) {
+  speakListeningText(machineLine.text);
+}
   conversationChecked = false;
 }
 
