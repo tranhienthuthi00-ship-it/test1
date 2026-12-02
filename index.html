@@ -11954,35 +11954,57 @@ function renderConversationList() {
   }
 
   list.innerHTML = conversations.map(c => `
-    <div style="background:var(--pink-bg);padding:12px;border:1px solid var(--border);border-radius:12px;">
-      <div style="font-weight:600;color:var(--text);margin-bottom:6px;">
+  <div data-conversation-card="${c.id}"
+    style="background:var(--pink-bg);padding:12px;border:1px solid var(--border);border-radius:12px;cursor:pointer;">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <div style="font-weight:600;color:var(--text);min-width:0;">
         ${esc(c.title)}
       </div>
-      <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
-        ${c.lines.length} lượt thoại · Đã luyện ${c.practiceCount || 0} lần
-      </div>
-      <div style="display:flex;gap:6px;align-items:center;">
-  <button class="save-btn" data-conversation-action="practice" data-id="${c.id}"
-    style="flex:1;padding:8px 10px;font-size:13px;">
-    Luyện tập
-  </button>
-  <button class="study-secondary-btn" data-conversation-action="edit" data-id="${c.id}"
-    style="padding:8px 12px;font-size:13px;">
-    Sửa
-  </button>
-  <button class="study-secondary-btn" data-conversation-action="delete" data-id="${c.id}"
-    style="padding:8px 12px;font-size:13px;">
-    Xóa
-  </button>
-</div>
+
+      <button class="save-btn" data-conversation-action="practice" data-id="${c.id}"
+        style="flex-shrink:0;width:auto;min-width:0;padding:7px 10px;font-size:12px;white-space:nowrap;">
+        Luyện tập
+      </button>
     </div>
-  `).join('');
+
+    <div style="font-size:12px;color:var(--text-muted);margin-top:8px;">
+      ${c.lines.length} lượt thoại · Đã luyện ${c.practiceCount || 0} lần
+    </div>
+
+    <div data-conversation-options="${c.id}" style="display:none;gap:8px;margin-top:12px;">
+      <button class="study-secondary-btn" data-conversation-action="edit" data-id="${c.id}"
+        style="flex:1;padding:8px;">
+        Sửa
+      </button>
+      <button class="study-secondary-btn" data-conversation-action="delete" data-id="${c.id}"
+        style="flex:1;padding:8px;">
+        Xóa
+      </button>
+    </div>
+
+  </div>
+`).join('');
 }
 
 // Xử lý các nút trong danh sách
 $('conversationList').addEventListener('click', e => {
   const btn = e.target.closest('[data-conversation-action]');
-  if (!btn) return;
+
+  // Nhấn vào bài hội thoại để hiện Sửa / Xóa
+  if (!btn) {
+    const card = e.target.closest('[data-conversation-card]');
+    if (!card) return;
+
+    const options = card.querySelector('[data-conversation-options]');
+
+    if (options) {
+      options.style.display =
+        options.style.display === 'flex' ? 'none' : 'flex';
+    }
+
+    return;
+  }
 
   const id = btn.dataset.id;
   const action = btn.dataset.conversationAction;
@@ -12026,10 +12048,6 @@ $('btnNewConversation').addEventListener('click', () => {
   $('conversationEditorView').style.display = 'block';
   $('conversationPracticeView').style.display = 'none';
 });
-
-// Quay lại danh sách
-$('btnCancelConversation').addEventListener('click', showConversationList);
-
 
 // Lưu hội thoại
 $('btnSaveConversation').addEventListener('click', () => {
