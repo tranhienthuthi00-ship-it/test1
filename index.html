@@ -3299,7 +3299,9 @@
     <div class="study-card-label" id="listeningProgress">
       Nghe câu
     </div>
-
+    <div id="listeningPronunciation"
+  style="font-size:15px;color:var(--pink-dark);margin-top:14px;text-align:center;min-height:20px;">
+</div>
     <div style="margin-top:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;">
       <button type="button" id="btnPlayListening"
         style="width:42px;height:42px;border-radius:50%;background:var(--pink-primary);border:none;color:white;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm);">
@@ -3525,6 +3527,14 @@
   <label>Đáp án tiếng Anh *</label>
   <textarea id="fcEnInput" placeholder="VD: I went to Hanoi last year" style="min-height: 70px;"></textarea>
 </div>
+<div class="field">
+  <label>Phiên âm IPA (tuỳ chọn)</label>
+  <input
+    type="text"
+    id="fcPronunciationInput"
+    placeholder="VD: /ˌkɒn.fəˈmeɪ.ʃən/"
+  >
+</div>
     <div class="field">
   <label>Ghi chú (tuỳ chọn)</label>
 
@@ -3573,17 +3583,17 @@
 
     <div style="font-size:12.5px; color:var(--text-muted); background:var(--pink-bg); padding:12px; border-radius:12px; margin-bottom:16px; line-height:1.7;">
       <b>Định dạng:</b> Mỗi dòng = 1 thẻ, các trường cách nhau bởi dấu gạch đứng<br>
-      <code style="background:var(--pink-surface); padding:3px 8px; border-radius:4px; font-size:12px; display:block; margin:6px 0;">câu Việt | câu Anh | ghi chú | tag</code>
+      <code style="background:var(--pink-surface); padding:3px 8px; border-radius:4px; font-size:12px; display:block; margin:6px 0;">câu Việt | câu Anh | phiên âm IPA | ghi chú | tag</code>
       <span style="font-size:11.5px;">
-        • Tối thiểu <b>2 trường</b> (câu Việt | câu Anh)<br>
-        • Có thể nhập <b>2, 3 hoặc 4 trường</b> — trường thiếu để trống<br>
-        • <b>Ghi chú</b> và <b>tag</b> là tuỳ chọn
-      </span>
+  • Tối thiểu <b>2 trường</b> (câu Việt | câu Anh)<br>
+  • Có thể nhập từ <b>2 đến 5 trường</b> — trường thiếu để trống<br>
+  • <b>IPA, ghi chú và tag</b> là tuỳ chọn
+</span>
     </div>
 
     <div class="field">
       <label>Dán nội dung</label>
-      <textarea id="fcBulkInput" placeholder="Tôi đã đi Hà Nội năm ngoái | I went to Hanoi last year&#10;Hôm nay trời đẹp | The weather is nice today | Thì hiện tại | Giao tiếp&#10;Tôi thích phở | I like pho |  | Đồ ăn" style="min-height: 240px; font-family: monospace; font-size: 13px; line-height: 1.6;"></textarea>
+      <textarea id="fcBulkInput" placeholder="Tôi đã đi Hà Nội năm ngoái | I went to Hanoi last year | /aɪ went/ |  | Du lịch&#10;Hôm nay trời đẹp | The weather is nice today | /ðə ˈweðər ɪz naɪs/ | Thì hiện tại | Giao tiếp" style="min-height: 240px; font-family: monospace; font-size: 13px; line-height: 1.6;"></textarea>
     </div>
 
     <div id="fcBulkPreview" style="font-size:12px; color:var(--text-muted); margin-bottom:12px; max-height:300px; overflow-y:auto; padding-right:2px;"></div>
@@ -9627,6 +9637,7 @@ function renderListeningQuestion() {
   if (!card) return;
 
   session.currentCard = card;
+  $('listeningPronunciation').textContent = card.pronunciation || '';
 
   $('listeningProgress').textContent =
     `Câu ${session.currentIndex + 1} / ${session.queue.length}`;
@@ -9638,7 +9649,7 @@ function renderListeningQuestion() {
 }
 $('btnPlayListening').addEventListener('click', () => {
   const card = listeningSession.currentCard;
-
+$('listeningPronunciation').textContent = card?.pronunciation || '';
   if (card) {
     speakListeningText(card.en);
   }
@@ -10975,6 +10986,7 @@ window.openFcModal = function(id) {
     $('fcModalTitle').textContent = 'Sửa thẻ';
     $('fcViInput').value = c.vi || '';
     $('fcEnInput').value = c.en || '';
+    $('fcPronunciationInput').value = c.pronunciation || '';
     fcClozeSelection = Array.isArray(c.clozeWordIndexes)
   ? [...c.clozeWordIndexes]
   : [];
@@ -10985,6 +10997,7 @@ window.openFcModal = function(id) {
     $('fcModalTitle').textContent = 'Thêm thẻ';
     $('fcViInput').value = '';
     $('fcEnInput').value = '';
+    $('fcPronunciationInput').value = '';
     fcClozeSelection = [];
     $('fcNoteInput').innerHTML = '';
     $('fcTagInput').value = '';
@@ -11037,7 +11050,8 @@ function parseBulkCards(text) {
       _raw: l.text,
       vi: p ? p.vi : '',
       en: p ? p.en : '',
-      note: p ? p.note : '',
+pronunciation: p ? p.pronunciation : '',
+note: p ? p.note : '',
       tag: p ? p.tag : '',
       isValid: !!(p && p.vi && p.en),
       _editing: false
@@ -11053,21 +11067,11 @@ function parseBulkLine(line) {
 
   const vi = parts[0] || '';
   const en = parts[1] || '';
+  const pronunciation = parts[2] || '';
+  const note = parts[3] || '';
+  const tag = parts[4] || '';
 
-  let note = '';
-  let tag = '';
-
-  if (parts.length === 3) {
-    note = parts[2] || '';
-  } else if (parts.length === 4) {
-    note = parts[2] || '';
-    tag = parts[3] || '';
-  } else if (parts.length > 4) {
-    note = parts.slice(2, -1).join(' | ');
-    tag = parts[parts.length - 1] || '';
-  }
-
-  return { vi, en, note, tag };
+  return { vi, en, pronunciation, note, tag };
 }
 
 $('btnBulkAdd').addEventListener('click', () => {
@@ -11165,7 +11169,8 @@ function renderBulkCardItem(card, index) {
         <div style="display:flex; flex-direction:column; gap:6px;">
           <input type="text" value="${esc(card.vi)}" placeholder="Câu Việt *" data-edit-vi="${card._id}" style="${inputStyle}">
           <input type="text" value="${esc(card.en)}" placeholder="Câu Anh *" data-edit-en="${card._id}" style="${inputStyle}">
-          <input type="text" value="${esc(card.note)}" placeholder="Ghi chú (tuỳ chọn)" data-edit-note="${card._id}" style="${inputStyle}">
+<input type="text" value="${esc(card.pronunciation || '')}" placeholder="Phiên âm IPA (tuỳ chọn)" data-edit-pronunciation="${card._id}" style="${inputStyle}">
+<input type="text" value="${esc(card.note)}" placeholder="Ghi chú (tuỳ chọn)" data-edit-note="${card._id}" style="${inputStyle}">
           <input type="text" value="${esc(card.tag)}" placeholder="Tag (tuỳ chọn)" data-edit-tag="${card._id}" style="${inputStyle}">
           <div style="display:flex; gap:6px; justify-content:flex-end; margin-top:2px;">
             <button type="button" data-cancel-edit-id="${card._id}" style="padding:6px 14px; border-radius:8px; border:1px solid var(--border); background:var(--pink-bg); color:var(--text-muted); font-family:inherit; font-size:12px; font-weight:600; cursor:pointer;">Huỷ</button>
@@ -11183,6 +11188,11 @@ function renderBulkCardItem(card, index) {
         <div style="flex:1; min-width:0;">
           <div style="font-size:13px; font-weight:700; color:var(--text); line-height:1.35;">${esc(card.vi)}</div>
           <div style="font-size:12.5px; color:var(--pink-primary); font-weight:600; font-style:italic; margin-top:3px;">→ ${esc(card.en)}</div>
+          ${card.pronunciation ? `
+  <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+    ${esc(card.pronunciation)}
+  </div>
+` : ''}
           ${(card.note || card.tag) ? `
             <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">
               ${card.note ? `<span style="font-size:11px; background:var(--pink-bg); color:var(--text-muted); padding:2px 8px; border-radius:6px; font-weight:600;">📝 ${card.note}</span>` : ''}
@@ -11209,7 +11219,8 @@ function saveBulkCardEdit(id) {
 
   const viEl = document.querySelector(`[data-edit-vi="${id}"]`);
   const enEl = document.querySelector(`[data-edit-en="${id}"]`);
-  const noteEl = document.querySelector(`[data-edit-note="${id}"]`);
+const pronunciationEl = document.querySelector(`[data-edit-pronunciation="${id}"]`);
+const noteEl = document.querySelector(`[data-edit-note="${id}"]`);
   const tagEl = document.querySelector(`[data-edit-tag="${id}"]`);
 
   const vi = viEl ? viEl.value.trim() : '';
@@ -11221,8 +11232,9 @@ function saveBulkCardEdit(id) {
   }
 
   card.vi = vi;
-  card.en = en;
-  card.note = noteEl ? noteEl.value.trim() : '';
+card.en = en;
+card.pronunciation = pronunciationEl ? pronunciationEl.value.trim() : '';
+card.note = noteEl ? noteEl.value.trim() : '';
   card.tag = tagEl ? tagEl.value.trim() : '';
   card.isValid = true;
   card._editing = false;
@@ -11242,9 +11254,10 @@ $('fcBulkSaveBtn').addEventListener('click', () => {
     flashcards.push({
       id: 'fc_' + now + '_' + idx,
       vi: c.vi,
-      en: c.en,
-      note: c.note,
-      tag: c.tag,
+en: c.en,
+pronunciation: c.pronunciation || '',
+note: c.note,
+tag: c.tag,
       createdAt: now + idx,
       sr: { interval: 0, ease: 2.5, due: Date.now(), reps: 0, lapses: 0, history: [] }
     });
@@ -11269,6 +11282,7 @@ $('fcSaveBtn').addEventListener('click', () => {
   const data = {
   vi,
   en,
+  pronunciation: $('fcPronunciationInput').value.trim(),
   note: $('fcNoteInput').innerHTML.trim(),
   tag: $('fcTagInput').value.trim(),
   clozeWordIndexes: [...fcClozeSelection]
