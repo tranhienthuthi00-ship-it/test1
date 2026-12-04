@@ -3407,7 +3407,20 @@
       <textarea id="conversationAnswerInput"
                 placeholder="Nhập câu trả lời..."
                 style="min-height:100px;"></textarea>
-    </div>
+        </div>
+
+    <button type="button"
+        class="study-secondary-btn"
+        id="btnHintConversationAnswer">
+  Gợi ý câu trả lời
+</button>
+
+<button type="button"
+        class="save-btn"
+        id="btnBackToConversationList"
+        style="display:none;">
+  Luyện tập bài khác
+</button>
 
     <div id="conversationFeedback"
          style="font-size:13px;line-height:1.6;margin:10px 0;">
@@ -11926,6 +11939,11 @@ function showConversationList() {
   $('conversationPracticeView').style.display = 'none';
   renderConversationList();
 }
+$('btnBackToConversationList').addEventListener('click', () => {
+  $('btnBackToConversationList').style.display = 'none';
+  $('btnHintConversationAnswer').style.display = 'block';
+  showConversationList();
+});
 
 // Hiển thị danh sách
 function renderConversationList() {
@@ -12297,6 +12315,30 @@ function renderConversationTurn() {
 
   mount.appendChild(answerInput);
   mount.appendChild(checkButton);
+  const hintButton = $('btnHintConversationAnswer');
+
+hintButton.onclick = () => {
+  const answerLine = activeConversation.lines[conversationTurnIndex];
+
+  if (!answerLine || answerLine.speaker !== conversationUserRole) return;
+
+  $('conversationAnswerReview').innerHTML = `
+    <div style="
+      margin-top:10px;
+      padding:10px;
+      background:var(--pink-surface);
+      border:1px solid var(--border);
+      border-radius:10px;
+      font-size:13px;
+      line-height:1.6;
+    ">
+      <div style="font-weight:700;color:var(--pink-primary);margin-bottom:5px;">
+        Gợi ý câu trả lời
+      </div>
+      ${esc(answerLine.text)}
+    </div>
+  `;
+};
 
   $('conversationFeedback').innerHTML = '';
   $('btnAcceptConversationAnswer').style.display = 'none';
@@ -12461,7 +12503,9 @@ function nextConversationTurn() {
     $('btnCheckConversationAnswer').style.display = 'none';
     $('btnAcceptConversationAnswer').style.display = 'none';
     $('btnNextConversationTurn').style.display = 'none';
-    return;
+$('btnHintConversationAnswer').style.display = 'none';
+$('btnBackToConversationList').style.display = 'flex';
+return;
   }
 
   conversationTurnIndex = nextIndex;
